@@ -240,7 +240,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
               </div>
               <div className="readout-box">
                 <div className="readout-label">Head (h₁ − h₂)</div>
-                <div className="readout-val" style={{ color: '#0b517d' }}>
+                <div className="readout-val" style={{ color: '#5B1A03' }}>
                   {res.depthHM.toFixed(2)} m
                 </div>
               </div>
@@ -304,7 +304,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
 
             <div className="field">
               <div className="field-head">
-                <span style={{ color: '#0b517d' }}>Orifice Height (h₂)</span>
+                <span style={{ color: '#5B1A03' }}>Orifice Height (h₂)</span>
                 <span className="mono">{config.h2M.toFixed(2)} m</span>
               </div>
               <input

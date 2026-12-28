@@ -14,8 +14,8 @@ export const FLUID_PRESETS: Record<FluidId, FluidPreset> = {
     id: 'water',
     name: 'Ideal Water',
     densityKgM3: 1000,
-    colorHex: '#2589bd',
-    highlightHex: '#5dc2f2',
+    colorHex: '#EE7022',
+    highlightHex: '#FFC15C',
     note: 'Standard textbook fluid (ρ = 1000 kg/m³)',
   },
   oil: {
@@ -30,8 +30,8 @@ export const FLUID_PRESETS: Record<FluidId, FluidPreset> = {
     id: 'glycerine',
     name: 'Glycerine (Idealized)',
     densityKgM3: 1260,
-    colorHex: '#4f9e8f',
-    highlightHex: '#84d9c8',
+    colorHex: '#A3481F',
+    highlightHex: '#F19455',
     note: 'Higher density (ρ = 1260 kg/m³)',
   },
 };

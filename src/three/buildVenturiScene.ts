@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -127,7 +128,7 @@ function createWaterStreakTex(): THREE.CanvasTexture {
   c.width = 512;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#d9f2ff';
+  ctx.fillStyle = '#FFE6AA';
   ctx.fillRect(0, 0, 512, 256);
   for (let i = 0; i < 48; i++) {
     const y = (i / 48) * 256;
@@ -135,7 +136,7 @@ function createWaterStreakTex(): THREE.CanvasTexture {
     const len = 70 + (i % 6) * 24;
     const grad = ctx.createLinearGradient(x, y, x + len, y);
     grad.addColorStop(0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.5, i % 2 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(20,95,145,0.18)');
+    grad.addColorStop(0.5, i % 2 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(91,26,3,0.18)');
     grad.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, len, 2.5);
@@ -179,6 +180,7 @@ function createVerticalArrow(x: number, yBot: number, yTop: number, z: number, c
 
 export class VenturiSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -242,7 +244,7 @@ export class VenturiSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -250,7 +252,7 @@ export class VenturiSceneController {
     roomEnv.dispose();
 
     this.camera = new THREE.PerspectiveCamera(
-      30,
+      33,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.08,
       80,
@@ -278,7 +280,7 @@ export class VenturiSceneController {
     this.rebuildVenturi();
     this.initTracers();
 
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 48);
     this.animate();
   }
 
@@ -291,13 +293,13 @@ export class VenturiSceneController {
       roughness: 0.3,
     });
     this.rimMat = new THREE.MeshStandardMaterial({
-      color: '#526273',
+      color: '#815838',
       metalness: 0.78,
       roughness: 0.32,
     });
-    this.outlineMat = new THREE.MeshBasicMaterial({ color: '#334155', transparent: true, opacity: 0.45 });
+    this.outlineMat = new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.45 });
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#eef6fc',
+      color: '#FFF4D2',
       roughness: 0.06,
       metalness: 0.0,
       transparent: true,
@@ -327,7 +329,7 @@ export class VenturiSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.4);
     key.position.set(4.0, 8.0, 8.5);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#dbeafe', 0.65);
+    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
     rim.position.set(-5.0, 3.0, 4.0);
     this.scene.add(rim);
   }
@@ -380,7 +382,7 @@ export class VenturiSceneController {
       this.dynamicGroup.add(
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineBasicMaterial({ color: '#334155' }),
+          new THREE.LineBasicMaterial({ color: '#5B1A03' }),
         ),
       );
     });
@@ -391,7 +393,7 @@ export class VenturiSceneController {
         new THREE.Vector3(-PIPE_X_HALF - 0.15, PIPE_Y, 0),
         new THREE.Vector3(PIPE_X_HALF + 0.15, PIPE_Y, 0),
       ]),
-      new THREE.LineDashedMaterial({ color: '#94a3b8', dashSize: 0.14, gapSize: 0.1 }),
+      new THREE.LineDashedMaterial({ color: '#D19C5A', dashSize: 0.14, gapSize: 0.1 }),
     );
     axis.computeLineDistances();
     this.dynamicGroup.add(axis);
@@ -407,7 +409,7 @@ export class VenturiSceneController {
     // Clean A₁ & A₂ cross-section indicator rings inside glass tube
     const ring1 = new THREE.Mesh(
       new THREE.TorusGeometry(rWide * 0.96, 0.012, 10, 36),
-      new THREE.MeshBasicMaterial({ color: '#0b517d', transparent: true, opacity: 0.7 }),
+      new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.7 }),
     );
     ring1.rotation.y = Math.PI / 2;
     ring1.position.set(this.WIDE_TAP_X, PIPE_Y, 0);
@@ -443,7 +445,7 @@ export class VenturiSceneController {
               new THREE.Vector3(x + ox, tubeBaseY, 0),
               new THREE.Vector3(x + ox, tubeBaseY + this.MANO_TUBE_H, 0),
             ]),
-            new THREE.LineBasicMaterial({ color: '#475569' }),
+            new THREE.LineBasicMaterial({ color: '#795232' }),
           ),
         );
       });
@@ -458,7 +460,7 @@ export class VenturiSceneController {
               new THREE.Vector3(x - 0.09, ty, 0.092),
               new THREE.Vector3(x - 0.09 + w, ty, 0.092),
             ]),
-            new THREE.LineBasicMaterial({ color: '#334155', transparent: true, opacity: 0.55 }),
+            new THREE.LineBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.55 }),
           ),
         );
       }
@@ -503,7 +505,7 @@ export class VenturiSceneController {
         new THREE.Vector3(1, 0, 0),
         new THREE.Vector3(-2.72, PIPE_Y - rWide - 0.16, 0.12),
         Math.min(0.95, 0.34 + this.result.v1Ms * 0.14),
-        0x0b517d,
+        0x5B1A03,
         0.15,
         0.085,
       );
@@ -550,7 +552,7 @@ export class VenturiSceneController {
     // Exact textbook Δh dashed horizontal guides & double-headed vertical arrow
     this.clearGroup(this.dimGroup);
     const midX = (this.WIDE_TAP_X + this.THROAT_TAP_X) * 0.5;
-    const dashed = new THREE.LineDashedMaterial({ color: 0x334155, dashSize: 0.09, gapSize: 0.06 });
+    const dashed = new THREE.LineDashedMaterial({ color: 0x5B1A03, dashSize: 0.09, gapSize: 0.06 });
     const l1 = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(this.WIDE_TAP_X + 0.09, y1Top, 0.06),
@@ -568,7 +570,7 @@ export class VenturiSceneController {
     );
     l2.computeLineDistances();
     this.dimGroup.add(l1, l2);
-    this.dimGroup.add(createVerticalArrow(midX, Math.min(y1Top, y2Top), Math.max(y1Top, y2Top), 0.06, 0x166534));
+    this.dimGroup.add(createVerticalArrow(midX, Math.min(y1Top, y2Top), Math.max(y1Top, y2Top), 0.06, 0xA44612));
   }
 
   private initTracers(): void {
@@ -613,15 +615,6 @@ export class VenturiSceneController {
       this.vectorGroup.visible = options.showVectors;
     }
   }
-
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
 
   private animate = (): void => {
     if (this.disposed) return;
@@ -726,7 +719,7 @@ export class VenturiSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.waterTex.dispose();

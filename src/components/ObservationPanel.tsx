@@ -107,7 +107,7 @@ export const ObservationPanel: React.FC<ObservationPanelProps> = ({
               cx={px(p.m)}
               cy={py(p.e)}
               r="4.2"
-              fill="#1e7a4c"
+              fill="#8E3911"
               stroke="#fff"
               strokeWidth="1.2"
             />

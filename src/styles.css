@@ -1,5 +1,5 @@
 :root {
-  --bg-lab: #faf8f3;
+  --bg-lab: #FFF4D2;
   --panel-bg: rgba(252, 249, 242, 0.88);
   --panel-solid: #fcf9f2;
   --ink: #1e1b16;
@@ -7,8 +7,8 @@
   --brass: #a87b22;
   --brass-bright: #c99732;
   --brass-soft: #f5ebd2;
-  --emerald: #1e7a4c;
-  --emerald-soft: #e0f2e8;
+  --emerald: #8E3911;
+  --emerald-soft: #FFE5A8;
   --crimson: #a82820;
   --crimson-soft: #fbe5e3;
   --border: rgba(58, 45, 24, 0.14);
@@ -53,7 +53,7 @@ body,
   flex: 1;
   height: 100%;
   overflow: hidden;
-  background: #faf8f3;
+  background: #FFF4D2;
 }
 
 .viewport canvas {
@@ -246,8 +246,8 @@ body,
   position: relative;
   height: 22px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #dff4a0 0%, #b8de4d 52%, #9dc434 100%);
-  border: 1.5px solid #596537;
+  background: linear-gradient(180deg, #FFE49D 0%, #FFC15C 52%, #D79327 100%);
+  border: 1.5px solid #76521D;
   box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.55), inset 0 -3px 6px rgba(40, 50, 10, 0.25);
   overflow: hidden;
 }
@@ -276,7 +276,7 @@ body,
   height: 14px;
   margin-left: -14px;
   border-radius: 999px;
-  background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f1ffe0 55%, #b9d97c 100%);
+  background: radial-gradient(circle at 38% 32%, #ffffff 0%, #FFF4D2 55%, #E4BA7A 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
   transition: left 0.08s linear;
@@ -367,13 +367,13 @@ body,
 }
 
 .book-label.packet {
-  color: #0b517d;
-  border-color: rgba(11, 81, 125, 0.22);
+  color: #5B1A03;
+  border-color: rgba(91, 26, 3, 0.22);
 }
 
 .book-label.energy {
-  color: #166534;
-  border-color: rgba(22, 101, 52, 0.24);
+  color: #A44612;
+  border-color: rgba(238, 112, 34, 0.24);
 }
 
 /* Shared Experiment Switcher Select Pill */
@@ -457,8 +457,8 @@ body,
 }
 
 .f-ext {
-  color: #0b517d;
-  background: rgba(11, 81, 125, 0.1);
+  color: #5B1A03;
+  background: rgba(91, 26, 3, 0.1);
 }
 
 .f-mat {
@@ -467,8 +467,8 @@ body,
 }
 
 .f-energy {
-  color: #166534;
-  background: rgba(22, 101, 52, 0.12);
+  color: #A44612;
+  background: rgba(238, 112, 34, 0.12);
 }
 
 /* Predict → Test → Verify Prompt Card */
@@ -481,8 +481,8 @@ body,
 }
 
 .predict-card.verified {
-  background: linear-gradient(135deg, #f3fbf6 0%, #e0f3e7 100%);
-  border-color: #8ec9a4;
+  background: linear-gradient(135deg, #FFF4D2 0%, #FFE5A8 100%);
+  border-color: #D6954E;
 }
 
 .predict-head {
@@ -733,7 +733,7 @@ body,
 }
 
 .btn-emerald:hover:not(:disabled) {
-  background: #17603b;
+  background: #824112;
 }
 
 /* Controls */

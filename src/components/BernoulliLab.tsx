@@ -452,16 +452,16 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
                       <span className="mono">{((e.p + e.ke + e.pe) / 1000).toFixed(1)} kPa</span>
                     </div>
                     <div style={{ display: 'flex', height: 22, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                      <div style={{ width: pct(e.p), background: '#2589bd' }} title="Pressure P" />
+                      <div style={{ width: pct(e.p), background: '#EE7022' }} title="Pressure P" />
                       <div style={{ width: pct(e.ke), background: '#d97706' }} title="Kinetic ½ρv²" />
-                      <div style={{ width: pct(e.pe), background: '#1e7a4c' }} title="Potential ρgh" />
+                      <div style={{ width: pct(e.pe), background: '#8E3911' }} title="Potential ρgh" />
                     </div>
                   </div>
                 ))}
                 <div style={{ display: 'flex', gap: 10, fontSize: 10.5, color: 'var(--ink-muted)', marginTop: 6 }}>
-                  <span>■ <strong style={{ color: '#2589bd' }}>P</strong> Pressure</span>
+                  <span>■ <strong style={{ color: '#EE7022' }}>P</strong> Pressure</span>
                   <span>■ <strong style={{ color: '#d97706' }}>½ρv²</strong> K.E.</span>
-                  <span>■ <strong style={{ color: '#1e7a4c' }}>ρgh</strong> P.E.</span>
+                  <span>■ <strong style={{ color: '#8E3911' }}>ρgh</strong> P.E.</span>
                 </div>
               </div>
 

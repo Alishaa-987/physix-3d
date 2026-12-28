@@ -9,9 +9,9 @@ export interface FluidPreset {
 
 export const ARCHIMEDES_FLUIDS: FluidPreset[] = [
   { id: 'oil', name: 'Oil (850)', densityKgM3: 850, colorHex: '#d4a63a' },
-  { id: 'water', name: 'Water (1000)', densityKgM3: 1000, colorHex: '#2894cc' },
-  { id: 'seawater', name: 'Sea (1030)', densityKgM3: 1030, colorHex: '#1f8a9c' },
-  { id: 'brine', name: 'Brine (1250)', densityKgM3: 1250, colorHex: '#2f9e83' },
+  { id: 'water', name: 'Water (1000)', densityKgM3: 1000, colorHex: '#EE7022' },
+  { id: 'seawater', name: 'Sea (1030)', densityKgM3: 1030, colorHex: '#D15C1C' },
+  { id: 'brine', name: 'Brine (1250)', densityKgM3: 1250, colorHex: '#A3481F' },
 ];
 
 export interface ArchimedesConfig {
@@ -44,8 +44,8 @@ export interface ArchimedesResult {
 export function getObjectAppearance(rho: number): { label: string; colorHex: string } {
   if (rho < 450) return { label: 'Cork / Balsa', colorHex: '#c8a675' };
   if (rho < 750) return { label: 'Pine Wood', colorHex: '#a97946' };
-  if (rho < 980) return { label: 'HDPE Plastic / Ice', colorHex: '#cfe6f2' };
-  if (rho <= 1050) return { label: 'Neutral Polymer', colorHex: '#5ca388' };
+  if (rho < 980) return { label: 'HDPE Plastic / Ice', colorHex: '#FFE7B6' };
+  if (rho <= 1050) return { label: 'Neutral Polymer', colorHex: '#D8914A' };
   if (rho < 1800) return { label: 'Rubber / Acrylic', colorHex: '#4f5a66' };
   if (rho < 2900) return { label: 'Aluminium Block', colorHex: '#c6cdd6' };
   return { label: 'Iron / Brass Block', colorHex: '#b88e3d' };

@@ -245,7 +245,7 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onSwitchExperiment
               </div>
               <div className="readout-box">
                 <div className="readout-label">Displaced Fluid</div>
-                <div className="readout-val" style={{ color: '#0b517d' }}>
+                <div className="readout-val" style={{ color: '#5B1A03' }}>
                   {res.displacedMassGrams.toFixed(0)} g
                 </div>
               </div>
@@ -301,7 +301,7 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onSwitchExperiment
 
             <div className="field">
               <div className="field-head">
-                <span style={{ color: '#0b517d' }}>Fluid Density (ρ<sub>fluid</sub>)</span>
+                <span style={{ color: '#5B1A03' }}>Fluid Density (ρ<sub>fluid</sub>)</span>
                 <span className="mono">{config.fluidDensityKgM3} kg/m³</span>
               </div>
               <input

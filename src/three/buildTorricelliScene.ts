@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -100,6 +101,7 @@ function createHorizontalBracket(x0: number, x1: number, y: number, z: number, c
 
 export class TorricelliSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -154,7 +156,7 @@ export class TorricelliSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -162,7 +164,7 @@ export class TorricelliSceneController {
     roomEnv.dispose();
 
     this.camera = new THREE.PerspectiveCamera(
-      30,
+      43,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.08,
       80,
@@ -180,7 +182,7 @@ export class TorricelliSceneController {
     });
 
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#eef6fc',
+      color: '#FFF4D2',
       roughness: 0.06,
       metalness: 0.0,
       transparent: true,
@@ -191,7 +193,7 @@ export class TorricelliSceneController {
       side: THREE.DoubleSide,
     });
     this.waterMat = new THREE.MeshPhysicalMaterial({
-      color: '#2589bd',
+      color: '#EE7022',
       roughness: 0.1,
       metalness: 0.0,
       transparent: true,
@@ -213,7 +215,7 @@ export class TorricelliSceneController {
     this.initJetParticles();
     this.rebuildDynamic();
 
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 54);
     this.animate();
   }
 
@@ -225,7 +227,7 @@ export class TorricelliSceneController {
           new THREE.Vector3(-3.3, 0, 0),
           new THREE.Vector3(4.5, 0, 0),
         ]),
-        new THREE.LineBasicMaterial({ color: '#475569' }),
+        new THREE.LineBasicMaterial({ color: '#795232' }),
       ),
     );
 
@@ -239,7 +241,7 @@ export class TorricelliSceneController {
             new THREE.Vector3(tx, -0.07, 0),
             new THREE.Vector3(tx, 0.07, 0),
           ]),
-          new THREE.LineBasicMaterial({ color: '#64748b' }),
+          new THREE.LineBasicMaterial({ color: '#916843' }),
         ),
       );
     }
@@ -254,7 +256,7 @@ export class TorricelliSceneController {
     this.scene.add(tankCyl);
 
     // Crisp hairline edge lines for left/right tank walls + top/bottom rims
-    const edgeMat = new THREE.LineBasicMaterial({ color: '#334155' });
+    const edgeMat = new THREE.LineBasicMaterial({ color: '#5B1A03' });
     [-this.TANK_R, this.TANK_R].forEach((ox) => {
       this.scene.add(
         new THREE.Line(
@@ -268,7 +270,7 @@ export class TorricelliSceneController {
     });
     const topRim = new THREE.Mesh(
       new THREE.TorusGeometry(this.TANK_R, 0.015, 10, 44),
-      new THREE.MeshBasicMaterial({ color: '#334155' }),
+      new THREE.MeshBasicMaterial({ color: '#5B1A03' }),
     );
     topRim.rotation.x = Math.PI / 2;
     topRim.position.set(this.TANK_X, this.TANK_H_MAX, 0);
@@ -276,7 +278,7 @@ export class TorricelliSceneController {
 
     const botFloor = new THREE.Mesh(
       new THREE.CylinderGeometry(this.TANK_R, this.TANK_R, 0.05, 44),
-      new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ color: '#DEC59D', roughness: 0.45 }),
     );
     botFloor.position.set(this.TANK_X, 0.025, 0);
     this.scene.add(botFloor);
@@ -284,7 +286,7 @@ export class TorricelliSceneController {
 
   private initJetParticles(): void {
     const geo = new THREE.SphereGeometry(0.038, 10, 10);
-    const mat = new THREE.MeshBasicMaterial({ color: '#e6f7ff', transparent: true, opacity: 0.9 });
+    const mat = new THREE.MeshBasicMaterial({ color: '#FFEDBF', transparent: true, opacity: 0.9 });
     for (let i = 0; i < 24; i++) {
       const m = new THREE.Mesh(geo, mat);
       this.flowGroup.add(m);
@@ -319,7 +321,7 @@ export class TorricelliSceneController {
 
     const meniscus = new THREE.Mesh(
       new THREE.CircleGeometry(this.TANK_R - 0.015, 40),
-      new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: '#FFE6AA', transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
     );
     meniscus.rotation.x = -Math.PI / 2;
     meniscus.position.set(this.TANK_X, h1, 0);
@@ -329,7 +331,7 @@ export class TorricelliSceneController {
     // 2. Small circular orifice / nozzle at height h₂
     const nozzle = new THREE.Mesh(
       new THREE.CylinderGeometry(0.068, 0.068, 0.14, 18),
-      new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.8, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: '#795232', metalness: 0.8, roughness: 0.3 }),
     );
     nozzle.rotation.z = Math.PI / 2;
     nozzle.position.set(orificeX + 0.04, h2, 0);
@@ -342,7 +344,7 @@ export class TorricelliSceneController {
     const jetCurve = new THREE.CatmullRomCurve3(curvePts);
     const jetMesh = new THREE.Mesh(
       new THREE.TubeGeometry(jetCurve, 44, 0.046, 12, false),
-      new THREE.MeshPhysicalMaterial({ color: '#2589bd', transparent: true, opacity: 0.72, roughness: 0.08 }),
+      new THREE.MeshPhysicalMaterial({ color: '#EE7022', transparent: true, opacity: 0.72, roughness: 0.08 }),
     );
     this.dynamicGroup.add(jetMesh);
 
@@ -350,7 +352,7 @@ export class TorricelliSceneController {
     const impactX = orificeX + 0.06 + this.result.rangeRM * this.SCALE;
     const impactDot = new THREE.Mesh(
       new THREE.CircleGeometry(0.11, 20),
-      new THREE.MeshBasicMaterial({ color: '#0b517d', transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
     );
     impactDot.rotation.x = -Math.PI / 2;
     impactDot.position.set(impactX, 0.008, 0);
@@ -363,7 +365,7 @@ export class TorricelliSceneController {
       );
       const symLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(symPts),
-        new THREE.LineDashedMaterial({ color: 0x166534, dashSize: 0.1, gapSize: 0.08 }),
+        new THREE.LineDashedMaterial({ color: 0xA44612, dashSize: 0.1, gapSize: 0.08 }),
       );
       symLine.computeLineDistances();
       this.dynamicGroup.add(symLine);
@@ -372,9 +374,9 @@ export class TorricelliSceneController {
     // 5. Exact textbook double-headed dimension lines: h₁, h₂, (h₁ - h₂), and range R
     if (this.options.showVectors) {
       this.dynamicGroup.add(createVerticalBracket(this.TANK_X - this.TANK_R - 0.34, 0, h1, 0.05, 0x7c3512));
-      this.dynamicGroup.add(createVerticalBracket(this.TANK_X - this.TANK_R - 0.72, h2, h1, 0.05, 0x0b517d));
-      this.dynamicGroup.add(createVerticalBracket(orificeX + 0.24, 0, h2, 0.05, 0x475569));
-      this.dynamicGroup.add(createHorizontalBracket(orificeX + 0.06, impactX, -0.22, 0.05, 0x166534));
+      this.dynamicGroup.add(createVerticalBracket(this.TANK_X - this.TANK_R - 0.72, h2, h1, 0.05, 0x5B1A03));
+      this.dynamicGroup.add(createVerticalBracket(orificeX + 0.24, 0, h2, 0.05, 0x795232));
+      this.dynamicGroup.add(createHorizontalBracket(orificeX + 0.06, impactX, -0.22, 0.05, 0xA44612));
 
       // Horizontal efflux velocity arrow v₂ at orifice
       const vLen = Math.min(1.45, 0.38 + this.result.effluxSpeedMs * 0.14);
@@ -409,15 +411,6 @@ export class TorricelliSceneController {
     this.result = computeTorricelli(config);
     if (dirty) this.rebuildDynamic();
   }
-
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
 
   private animate = (): void => {
     if (this.disposed) return;
@@ -493,7 +486,7 @@ export class TorricelliSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();

@@ -247,7 +247,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             <div className="readout-grid">
               <div className="readout-box">
                 <div className="readout-label">Wide Speed (v₁)</div>
-                <div className="readout-val" style={{ color: '#0b517d' }}>
+                <div className="readout-val" style={{ color: '#5B1A03' }}>
                   {res.v1Ms.toFixed(2)} m/s
                 </div>
               </div>
@@ -293,7 +293,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
 
             <div className="field">
               <div className="field-head">
-                <span style={{ color: '#0b517d' }}>Fluid Speed (v₁)</span>
+                <span style={{ color: '#5B1A03' }}>Fluid Speed (v₁)</span>
                 <span className="mono">{config.v1Ms.toFixed(2)} m/s</span>
               </div>
               <input

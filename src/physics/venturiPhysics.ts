@@ -10,9 +10,9 @@ export interface VenturiFluid {
 }
 
 export const VENTURI_FLUIDS: Record<VenturiFluidId, VenturiFluid> = {
-  water: { id: 'water', name: 'Water', densityKgM3: 1000, colorHex: '#2589bd' },
+  water: { id: 'water', name: 'Water', densityKgM3: 1000, colorHex: '#EE7022' },
   oil: { id: 'oil', name: 'Oil', densityKgM3: 850, colorHex: '#c7972b' },
-  glycerine: { id: 'glycerine', name: 'Glycerine', densityKgM3: 1260, colorHex: '#3d9987' },
+  glycerine: { id: 'glycerine', name: 'Glycerine', densityKgM3: 1260, colorHex: '#A3481F' },
 };
 
 export interface VenturiConfig {

@@ -69,7 +69,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
   const [activeCam, setActiveCam] = useState<CameraPresetId>('full');
   const [tab, setTab] = useState<'lab' | 'table'>('lab');
   const [mobileOpen, setMobileOpen] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
+  const [showLabels, setShowLabels] = useState(() => window.innerWidth > 900);
   const [showVectors, setShowVectors] = useState(false);
   const [showStressHeatmap, setShowStressHeatmap] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
@@ -457,6 +457,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
               <div
                 key={c.id}
                 className="callout-pin"
+                data-align={c.id === 'level' ? 'above' : c.align}
                 style={{ left: `${c.x}px`, top: `${c.y}px` }}
               >
                 <span className="callout-dot" />
@@ -749,8 +750,12 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
   );
 }
 
-export default function App() {
-  const [exp, setExp] = useState<ExperimentId>('solids');
+export default function App({ startAt }: { startAt: ExperimentId }) {
+  const [exp, choose] = useState(startAt);
+  const setExp = (id: ExperimentId) => {
+    choose(id);
+    window.history.replaceState(null, '', '/lab?experiment=' + id);
+  };
   if (exp === 'solids') {
     return <SolidsLab onSwitchExperiment={setExp} />;
   }

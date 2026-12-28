@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -60,6 +61,7 @@ interface AtomNode {
 
 export class SolidsSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -112,7 +114,7 @@ export class SolidsSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -120,7 +122,7 @@ export class SolidsSceneController {
     roomEnv.dispose();
 
     this.camera = new THREE.PerspectiveCamera(
-      32,
+      41,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.08,
       80,
@@ -141,7 +143,7 @@ export class SolidsSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.42);
     key.position.set(4.5, 7.5, 8.0);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#dbeafe', 0.65);
+    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
     rim.position.set(-4.5, 3.0, 4.0);
     this.scene.add(rim);
 
@@ -150,7 +152,7 @@ export class SolidsSceneController {
     this.scene.add(this.unitCellGroup);
 
     this.rebuildStructure(initialConfig.solidClass);
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 36);
     this.animate();
   }
 
@@ -173,15 +175,15 @@ export class SolidsSceneController {
     this.polymerMeshes = [];
 
     const rand = mulberry32(kind === 'crystalline' ? 11 : kind === 'amorphous' ? 77 : 99);
-    const bondMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.45, metalness: 0.25 });
+    const bondMat = new THREE.MeshStandardMaterial({ color: '#D19C5A', roughness: 0.45, metalness: 0.25 });
 
     if (kind === 'crystalline') {
       // Exact 4x4x4 NaCl-style cubic crystal lattice (long-range periodic order)
       const n = 4;
       const step = 0.72;
       const offset = ((n - 1) * step) / 2;
-      const naMat = new THREE.MeshStandardMaterial({ color: '#0b517d', roughness: 0.22, metalness: 0.35 });
-      const clMat = new THREE.MeshStandardMaterial({ color: '#16a34a', roughness: 0.24, metalness: 0.28 });
+      const naMat = new THREE.MeshStandardMaterial({ color: '#5B1A03', roughness: 0.22, metalness: 0.35 });
+      const clMat = new THREE.MeshStandardMaterial({ color: '#FFC15C', roughness: 0.24, metalness: 0.28 });
       const naGeo = new THREE.SphereGeometry(0.145, 22, 22);
       const clGeo = new THREE.SphereGeometry(0.19, 22, 22);
 
@@ -260,7 +262,7 @@ export class SolidsSceneController {
       }
 
       const siMat = new THREE.MeshStandardMaterial({ color: '#9e1c1c', roughness: 0.25, metalness: 0.25 });
-      const oMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.3, metalness: 0.2 });
+      const oMat = new THREE.MeshStandardMaterial({ color: '#795232', roughness: 0.3, metalness: 0.2 });
       const geoA = new THREE.SphereGeometry(0.16, 20, 20);
       const geoB = new THREE.SphereGeometry(0.13, 18, 18);
 
@@ -291,7 +293,7 @@ export class SolidsSceneController {
       }
     } else {
       // Polymeric Solid: Long intertwined monomer chains with an ordered crystallite bundle + tangled amorphous coils
-      const chainColors = ['#166534', '#0b517d', '#b45309', '#6d28d9'];
+      const chainColors = ['#A44612', '#FFC15C', '#EE7022', '#5B1A03'];
       const beadGeo = new THREE.SphereGeometry(0.11, 16, 16);
 
       for (let c = 0; c < 4; c++) {
@@ -336,7 +338,7 @@ export class SolidsSceneController {
       // Dashed frame highlighting the aligned "Crystallite Region" inside the polymer
       const crysBox = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(1.05, 1.35, 0.95)),
-        new THREE.LineBasicMaterial({ color: '#166534' }),
+        new THREE.LineBasicMaterial({ color: '#A44612' }),
       );
       this.unitCellGroup.add(crysBox);
     }
@@ -364,15 +366,6 @@ export class SolidsSceneController {
       this.unitCellGroup.visible = options.showUnitCell && this.result.fluidity < 0.7;
     }
   }
-
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
 
   private animate = (): void => {
     if (this.disposed) return;
@@ -459,7 +452,7 @@ export class SolidsSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();

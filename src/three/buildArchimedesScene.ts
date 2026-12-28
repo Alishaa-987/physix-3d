@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -52,6 +53,7 @@ function getFluidColor(rho: number): string {
 
 export class ArchimedesSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -126,7 +128,7 @@ export class ArchimedesSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -134,7 +136,7 @@ export class ArchimedesSceneController {
     roomEnv.dispose();
 
     this.camera = new THREE.PerspectiveCamera(
-      30,
+      35,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.08,
       80,
@@ -158,7 +160,7 @@ export class ArchimedesSceneController {
     this.displayObjCenterY = this.computeTargetObjY();
     this.updateScaleLCD(this.result.displacedMassGrams);
 
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 41);
     this.animate();
   }
 
@@ -167,7 +169,7 @@ export class ArchimedesSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.38);
     key.position.set(4.5, 8.2, 7.8);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#dbeafe', 0.65);
+    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
     rim.position.set(-4.8, 3.8, 3.0);
     this.scene.add(rim);
   }
@@ -179,12 +181,12 @@ export class ArchimedesSceneController {
         new THREE.Vector3(-3.6, 0.0, 0),
         new THREE.Vector3(3.6, 0.0, 0),
       ]),
-      new THREE.LineBasicMaterial({ color: '#64748b' }),
+      new THREE.LineBasicMaterial({ color: '#916843' }),
     );
     this.scene.add(tableLine);
 
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#eef6fc',
+      color: '#FFF4D2',
       roughness: 0.05,
       metalness: 0.0,
       transparent: true,
@@ -218,7 +220,7 @@ export class ArchimedesSceneController {
     // Clean thin glass base for Eureka tank
     const tankBase = new THREE.Mesh(
       new THREE.BoxGeometry(this.TANK_W + 0.04, this.FLOOR_Y, this.TANK_D + 0.04),
-      new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.45, metalness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: '#DEC59D', roughness: 0.45, metalness: 0.25 }),
     );
     tankBase.position.set(this.TANK_X, this.FLOOR_Y / 2, 0);
     this.scene.add(tankBase);
@@ -236,7 +238,7 @@ export class ArchimedesSceneController {
     // Water meniscus line
     const meniscus = new THREE.Mesh(
       new THREE.PlaneGeometry(this.TANK_W - 0.03, this.TANK_D - 0.03),
-      new THREE.MeshBasicMaterial({ color: '#e6f7ff', transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: '#FFEDBF', transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
     );
     meniscus.rotation.x = -Math.PI / 2;
     meniscus.position.set(this.TANK_X, this.WATER_SURFACE_Y, 0);
@@ -247,7 +249,7 @@ export class ArchimedesSceneController {
     const tankGeo = new THREE.BoxGeometry(this.TANK_W, this.TANK_H, this.TANK_D);
     const tankEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(tankGeo),
-      new THREE.LineBasicMaterial({ color: '#334155' }),
+      new THREE.LineBasicMaterial({ color: '#5B1A03' }),
     );
     tankEdges.position.set(this.TANK_X, this.FLOOR_Y + this.TANK_H / 2, 0);
     this.scene.add(tankEdges);
@@ -290,7 +292,7 @@ export class ArchimedesSceneController {
     this.scene.add(this.spillStreamMesh);
 
     const dropGeo = new THREE.SphereGeometry(0.042, 10, 10);
-    const dropMat = new THREE.MeshBasicMaterial({ color: '#e6f7ff', transparent: true, opacity: 0.85 });
+    const dropMat = new THREE.MeshBasicMaterial({ color: '#FFEDBF', transparent: true, opacity: 0.85 });
     for (let i = 0; i < 8; i++) {
       const m = new THREE.Mesh(dropGeo, dropMat);
       m.visible = false;
@@ -309,7 +311,7 @@ export class ArchimedesSceneController {
     this.objMesh.add(
       new THREE.LineSegments(
         new THREE.EdgesGeometry(objGeo),
-        new THREE.LineBasicMaterial({ color: '#334155', transparent: true, opacity: 0.5 }),
+        new THREE.LineBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.5 }),
       ),
     );
     this.objMesh.position.set(this.TANK_X, this.WATER_SURFACE_Y, 0);
@@ -326,7 +328,7 @@ export class ArchimedesSceneController {
 
     const pan = new THREE.Mesh(
       new THREE.CylinderGeometry(0.54, 0.54, 0.036, 36),
-      new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: '#DEC59D', metalness: 0.85, roughness: 0.25 }),
     );
     pan.position.set(this.BEAKER_X, this.SCALE_TOP_Y, 0);
     this.scene.add(pan);
@@ -364,7 +366,7 @@ export class ArchimedesSceneController {
     beakerGlass.renderOrder = 4;
     this.scene.add(beakerGlass);
 
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(beakerR, 0.014, 10, 36), new THREE.MeshBasicMaterial({ color: '#475569' }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(beakerR, 0.014, 10, 36), new THREE.MeshBasicMaterial({ color: '#795232' }));
     rim.rotation.x = Math.PI / 2;
     rim.position.set(this.BEAKER_X, this.SCALE_TOP_Y + 0.02 + beakerH, 0);
     this.scene.add(rim);
@@ -383,9 +385,9 @@ export class ArchimedesSceneController {
     if (rounded === this.lastDisplayedGrams) return;
     this.lastDisplayedGrams = rounded;
     const ctx = this.scaleCtx;
-    ctx.fillStyle = '#c8d9ae';
+    ctx.fillStyle = '#FFDC8F';
     ctx.fillRect(0, 0, 512, 160);
-    ctx.strokeStyle = '#6f7e58';
+    ctx.strokeStyle = '#865423';
     ctx.lineWidth = 6;
     ctx.strokeRect(4, 4, 504, 152);
     ctx.fillStyle = '#182112';
@@ -432,15 +434,6 @@ export class ArchimedesSceneController {
     if (this.result.displacedVolumeLiters > this.lastSpillTarget + 0.02) this.spillIntensity = 1.0;
     this.lastSpillTarget = this.result.displacedVolumeLiters;
   }
-
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
 
   private animate = (): void => {
     if (this.disposed) return;
@@ -506,7 +499,7 @@ export class ArchimedesSceneController {
         new THREE.Vector3(0, 1, 0),
         new THREE.Vector3(this.TANK_X + 0.06, this.displayObjCenterY, 0.44),
         fbLen,
-        0x15803d,
+        0x9E430E,
         0.18,
         0.11,
       );
@@ -566,7 +559,7 @@ export class ArchimedesSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.scaleTex.dispose();

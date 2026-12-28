@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -137,6 +138,7 @@ function createForgedHookGeo(radius = 0.085, tube = 0.021): THREE.TubeGeometry {
 
 export class SearleSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -240,7 +242,7 @@ export class SearleSceneController {
 
     // Clean bright textbook paper backdrop matching all experiments
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     // Studio HDRI reflections via PMREM RoomEnvironment (zero network fetch!)
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
@@ -250,7 +252,7 @@ export class SearleSceneController {
 
     // Camera
     this.camera = new THREE.PerspectiveCamera(
-      36,
+      66,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.05,
       80,
@@ -285,7 +287,7 @@ export class SearleSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.55);
     key.position.set(5.2, 7.6, 7.2);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#dbeafe', 0.72);
+    const rim = new THREE.DirectionalLight('#FFF4D2', 0.72);
     rim.position.set(-4.8, 2.2, 2.6);
     this.scene.add(rim);
   }
@@ -297,7 +299,7 @@ export class SearleSceneController {
         new THREE.Vector3(-4.2, this.BENCH_Y, 0),
         new THREE.Vector3(4.2, this.BENCH_Y, 0),
       ]),
-      new THREE.LineBasicMaterial({ color: '#64748b' }),
+      new THREE.LineBasicMaterial({ color: '#916843' }),
     );
     this.scene.add(floorLine);
 
@@ -632,7 +634,7 @@ export class SearleSceneController {
     const liquidGeo = new THREE.CylinderGeometry(vialR - 0.012, vialR - 0.012, vialLen, 28);
     liquidGeo.rotateZ(Math.PI / 2);
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: '#bfe84d',
+      color: '#FFC15C',
       roughness: 0.12,
       metalness: 0.0,
       transmission: 0.65,
@@ -651,7 +653,7 @@ export class SearleSceneController {
       color: '#ffffff',
       roughness: 0.05,
       metalness: 0.0,
-      emissive: '#f4ffe0',
+      emissive: '#FFF4D2',
       emissiveIntensity: 0.55,
       clearcoat: 1.0,
     });
@@ -769,7 +771,7 @@ export class SearleSceneController {
       new THREE.Vector3(0, -1, 0),
       new THREE.Vector3(this.WIRE_SPACING / 2 + 0.55, 0.2, 0.22),
       0.45,
-      0x1d4ed8,
+      0x5B1A03,
       0.18,
       0.11,
     );
@@ -983,17 +985,8 @@ export class SearleSceneController {
       }
     });
 
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 31, 58);
   }
-
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
 
   public setCameraPreset(preset: CameraPresetId): void {
     const p = CAMERA_PRESETS[preset];
@@ -1186,7 +1179,7 @@ export class SearleSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();

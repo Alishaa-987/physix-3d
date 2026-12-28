@@ -1,3 +1,4 @@
+import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -263,7 +264,7 @@ function createWaterFlowTexture(): THREE.CanvasTexture {
   c.width = 512;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#d4f1ff';
+  ctx.fillStyle = '#FFEABE';
   ctx.fillRect(0, 0, c.width, c.height);
 
   // Subtle horizontal laminar streaks
@@ -273,7 +274,7 @@ function createWaterFlowTexture(): THREE.CanvasTexture {
     const len = 60 + (i % 7) * 28;
     const grad = ctx.createLinearGradient(x, y, x + len, y);
     grad.addColorStop(0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.5, i % 3 === 0 ? 'rgba(255,255,255,0.62)' : 'rgba(20,95,140,0.22)');
+    grad.addColorStop(0.5, i % 3 === 0 ? 'rgba(255,255,255,0.62)' : 'rgba(91,26,3,0.22)');
     grad.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, len, 3);
@@ -381,6 +382,7 @@ function createVerticalHeightArrow(x: number, yTop: number, z: number, color: nu
 
 export class BernoulliSceneController {
   private container: HTMLElement;
+  private stopFraming!: () => void;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
@@ -467,7 +469,7 @@ export class BernoulliSceneController {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#faf8f3');
+    this.scene.background = new THREE.Color('#FFF4D2');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -508,7 +510,7 @@ export class BernoulliSceneController {
     this.rebuildApparatus();
     this.initTracers();
 
-    window.addEventListener('resize', this.handleResize);
+    this.stopFraming = frameApparatus(this.container, this.camera, this.renderer, 50);
     this.animate();
   }
 
@@ -545,7 +547,7 @@ export class BernoulliSceneController {
       roughness: 0.56,
     });
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#f5fbff',
+      color: '#FFF4D2',
       roughness: 0.05,
       metalness: 0.0,
       transparent: true,
@@ -570,8 +572,8 @@ export class BernoulliSceneController {
       side: THREE.FrontSide,
     });
     this.packetMat = new THREE.MeshPhysicalMaterial({
-      color: '#0e5b8c',
-      emissive: '#0c527d',
+      color: '#5B1A03',
+      emissive: '#5B1A03',
       emissiveIntensity: 0.18,
       roughness: 0.18,
       transparent: true,
@@ -590,7 +592,7 @@ export class BernoulliSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.42);
     key.position.set(4.5, 8.5, 8.0);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#dbeafe', 0.65);
+    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
     rim.position.set(-5.0, 4.0, 3.0);
     this.scene.add(rim);
   }
@@ -602,7 +604,7 @@ export class BernoulliSceneController {
         new THREE.Vector3(-4.6, 0.0, 0),
         new THREE.Vector3(4.6, 0.0, 0),
       ]),
-      new THREE.LineDashedMaterial({ color: '#334155', dashSize: 0.18, gapSize: 0.1 }),
+      new THREE.LineDashedMaterial({ color: '#5B1A03', dashSize: 0.18, gapSize: 0.1 }),
     );
     datumLine.computeLineDistances();
     this.scene.add(datumLine);
@@ -645,8 +647,8 @@ export class BernoulliSceneController {
       this.config.fluidId === 'oil'
         ? '#9c6e0a'
         : this.config.fluidId === 'glycerine'
-          ? '#1e6e60'
-          : '#0d5685',
+          ? '#994317'
+          : '#5B1A03',
     );
 
     // 1. Inner continuous flowing ideal fluid column
@@ -705,7 +707,7 @@ export class BernoulliSceneController {
       }
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: '#eefaff', transparent: true, opacity: 0.55 }),
+        new THREE.LineBasicMaterial({ color: '#FFF4D2', transparent: true, opacity: 0.55 }),
       );
       this.pipeDynamicGroup.add(line);
     });
@@ -735,7 +737,7 @@ export class BernoulliSceneController {
 
       // Crisp horizontal Δx dimension bracket directly above the slice
       const bracketY = yCenter + rSlice + 0.19;
-      this.staticSlicesGroup.add(createHorizontalBracket(sm0.pos.x, sm1.pos.x, bracketY, 0.12, 0x0b517d));
+      this.staticSlicesGroup.add(createHorizontalBracket(sm0.pos.x, sm1.pos.x, bracketY, 0.12, 0x5B1A03));
       return { xMid: 0.5 * (sm0.pos.x + sm1.pos.x), bracketY };
     };
 
@@ -808,7 +810,7 @@ export class BernoulliSceneController {
       new THREE.Vector3(1, 0, 0),
       new THREE.Vector3(-PIPE_X_HALF + 0.12, y1 - r1 * 0.15, r1 + 0.08),
       Math.min(0.78, 0.32 + this.result.v1Ms * 0.12),
-      0x1d4ed8,
+      0x5B1A03,
       0.15,
       0.08,
     );
@@ -816,7 +818,7 @@ export class BernoulliSceneController {
       new THREE.Vector3(1, 0, 0),
       new THREE.Vector3(PIPE_X_HALF - 0.85, y2 - r2 * 0.15, r2 + 0.08),
       Math.min(1.15, 0.35 + this.result.v2Ms * 0.08),
-      0x1d4ed8,
+      0x5B1A03,
       0.15,
       0.08,
     );
@@ -961,15 +963,6 @@ export class BernoulliSceneController {
     }
   }
 
-  private handleResize = (): void => {
-    if (this.disposed) return;
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  };
-
   private animate = (): void => {
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this.animate);
@@ -1083,7 +1076,7 @@ export class BernoulliSceneController {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.handleResize);
+    this.stopFraming();
     this.controls.dispose();
     this.pmrem.dispose();
     this.waterFlowTex.dispose();
