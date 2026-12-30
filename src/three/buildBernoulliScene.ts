@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -499,12 +500,19 @@ export class BernoulliSceneController {
     this.setupLighting();
     this.buildLabEnvironment();
 
+    this.pipeDynamicGroup.userData.part = 'bernoulliPipe';
     this.scene.add(this.pipeDynamicGroup);
+    this.flowGroup.userData.part = 'pipe';
     this.scene.add(this.flowGroup);
+    this.staticSlicesGroup.userData.part = 'packet';
     this.scene.add(this.staticSlicesGroup);
+    this.movingSlugGroup.userData.part = 'packet';
     this.scene.add(this.movingSlugGroup);
+    this.standpipeGroup.userData.part = 'stand';
     this.scene.add(this.standpipeGroup);
+    this.vectorGroup.userData.part = 'bernoulliPipe';
     this.scene.add(this.vectorGroup);
+    this.heightGuideGroup.userData.part = 'height';
     this.scene.add(this.heightGuideGroup);
 
     this.rebuildApparatus();
@@ -713,10 +721,14 @@ export class BernoulliSceneController {
     });
 
     // 4. EXACT Textbook Equal-Volume Fluid Slices (Δx₁ & Δx₂: A₁Δx₁ = A₂Δx₂ = ΔV)
-    const vol1 = Math.PI * r1 * r1 * 0.52; // fixed visual sample volume matching inlet slice ≈ 0.52 units
-    const dx1Len = Math.min(0.9, vol1 / (Math.PI * r1 * r1));
-    const dx2Len = Math.min(1.45, vol1 / (Math.PI * r2 * r2));
-    this.slugSampleVolume = Math.PI * r1 * r1 * dx1Len;
+    const inletArea = Math.PI * r1 * r1;
+    const outletArea = Math.PI * r2 * r2;
+    // The one-second reference packet fits both illustrated straight sections.
+    // A shorter sample shows the same fraction of that volume at either end.
+    const referenceVolume = Math.min(inletArea * this.result.v1Ms, inletArea * 0.9, outletArea * 1.45);
+    this.slugSampleVolume = referenceVolume * this.config.dtSec;
+    const dx1Len = this.slugSampleVolume / inletArea;
+    const dx2Len = this.slugSampleVolume / outletArea;
 
     const addSlice = (sStart: number, sEnd: number, yCenter: number, rSlice: number) => {
       const geo = buildPipeSegmentGeometry(this.pipeTable, sStart, sEnd, 0.915, 16, true);
@@ -803,6 +815,8 @@ export class BernoulliSceneController {
       0.19,
       0.11,
     );
+    f1Arrow.userData.part = 'force';
+    f2Arrow.userData.part = 'force';
     this.vectorGroup.add(f1Arrow, f2Arrow);
 
     // Subtle velocity vectors inside inlet & outlet when toggled on
@@ -943,8 +957,9 @@ export class BernoulliSceneController {
       config.h1M !== this.config.h1M ||
       config.h2M !== this.config.h2M ||
       config.fluidId !== this.config.fluidId ||
-      Math.abs(config.v1Ms - this.config.v1Ms) > 0.01 ||
-      Math.abs(config.p1KPa - this.config.p1KPa) > 0.5;
+      config.dtSec !== this.config.dtSec ||
+      config.v1Ms !== this.config.v1Ms ||
+      config.p1KPa !== this.config.p1KPa;
 
     this.config = { ...config };
     this.options = { ...options };
@@ -1046,7 +1061,7 @@ export class BernoulliSceneController {
       }
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     // Project minimal Fig. 5.17 textbook symbol labels
     if (this.onLabels) {
@@ -1072,6 +1087,25 @@ export class BernoulliSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    const { y1, y2, r1 } = this.getPipeParams();
+    const locations: Record<string, [number, number, number]> = {
+      a1: [-PIPE_X_HALF + .25, y1, 0], a2: [PIPE_X_HALF - .25, y2, 0],
+      height: [-PIPE_X_HALF, y1 / 2, .05], pipe: [0, (y1 + y2) / 2, 0],
+      force: [-PIPE_X_HALF, y1, .05], packet: [-PIPE_X_HALF + .48, y1, 0],
+      stand: [-PIPE_X_HALF + .85, y1 + r1, 0],
+    };
+    return partAnchor(this.scene, this.camera, key, locations[key]);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

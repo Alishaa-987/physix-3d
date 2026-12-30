@@ -62,10 +62,10 @@ export function computeArchimedes(cfg: ArchimedesConfig): ArchimedesResult {
   let state: FloatState = 'neutral';
   let submergedFraction = 1.0;
 
-  if (diff < -12) {
+  if (diff < 0) {
     state = 'floats';
     submergedFraction = Math.max(0.08, Math.min(1, cfg.objectDensityKgM3 / cfg.fluidDensityKgM3));
-  } else if (diff > 12) {
+  } else if (diff > 0) {
     state = 'sinks';
     submergedFraction = 1.0;
   }

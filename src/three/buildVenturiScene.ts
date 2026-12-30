@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -272,9 +273,13 @@ export class VenturiSceneController {
     this.initMaterials();
     this.setupLighting();
 
+    this.dynamicGroup.userData.part = 'venturiTube';
     this.scene.add(this.dynamicGroup);
+    this.flowGroup.userData.part = 'venturiTube';
     this.scene.add(this.flowGroup);
+    this.dimGroup.userData.part = 'dh';
     this.scene.add(this.dimGroup);
+    this.vectorGroup.userData.part = 'venturiTube';
     this.scene.add(this.vectorGroup);
 
     this.rebuildVenturi();
@@ -435,6 +440,7 @@ export class VenturiSceneController {
       );
       tube.position.set(x, tubeBaseY + this.MANO_TUBE_H / 2, 0);
       tube.renderOrder = 4;
+      tube.userData.part = x === this.WIDE_TAP_X ? 'p1' : 'p2';
       this.dynamicGroup.add(tube);
 
       // Subtle vertical glass edge lines matching printed diagram
@@ -476,6 +482,7 @@ export class VenturiSceneController {
       );
       liq.position.set(x, tubeBaseY, 0);
       liq.renderOrder = 2;
+      liq.userData.part = x === this.WIDE_TAP_X ? 'p1' : 'p2';
       this.dynamicGroup.add(liq);
       return liq;
     };
@@ -653,7 +660,7 @@ export class VenturiSceneController {
       tr.mesh.scale.set(0.62 + velFactor * 0.55, 1, 1);
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     if (this.onLabels) {
       if (this.options.showLabels) {
@@ -715,6 +722,21 @@ export class VenturiSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    const locations: Record<string, [number, number, number]> = {
+      a1: [this.WIDE_TAP_X, PIPE_Y, 0], a2: [this.THROAT_TAP_X, PIPE_Y, 0],
+    };
+    return partAnchor(this.scene, this.camera, key, locations[key]);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

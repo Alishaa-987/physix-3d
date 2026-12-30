@@ -52,7 +52,7 @@ export function computeTorricelli(cfg: TorricelliConfig): TorricelliResult {
     rangeRM,
     maxPossibleRangeM,
     symmetricHoleH2M,
-    isMaxRange: Math.abs(h2M - h1M / 2) <= 0.12,
+    isMaxRange: Math.abs(h2M - h1M / 2) < 1e-9,
     trajectory: buildParabolicArc(effluxSpeedMs, h2M),
     symTrajectory: buildParabolicArc(symSpeed, symmetricHoleH2M),
   };

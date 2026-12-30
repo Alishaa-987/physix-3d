@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -148,6 +149,7 @@ export class SolidsSceneController {
     this.scene.add(rim);
 
     this.scene.add(this.latticeGroup);
+    this.bondGroup.userData.part = 'bond';
     this.scene.add(this.bondGroup);
     this.scene.add(this.unitCellGroup);
 
@@ -167,6 +169,8 @@ export class SolidsSceneController {
   }
 
   private rebuildStructure(kind: SolidClassId): void {
+    this.latticeGroup.userData.part = kind === 'polymeric' ? 'chain' : 'dis';
+    this.unitCellGroup.userData.part = kind === 'polymeric' ? 'crys' : 'uc';
     this.clearGroup(this.latticeGroup);
     this.clearGroup(this.bondGroup);
     this.clearGroup(this.unitCellGroup);
@@ -198,6 +202,7 @@ export class SolidsSceneController {
             const isNa = (ix + iy + iz) % 2 === 0;
             const mesh = new THREE.Mesh(isNa ? naGeo : clGeo, isNa ? naMat : clMat);
             mesh.position.copy(p);
+            mesh.userData.part = isNa ? 'sodium' : 'chloride';
             this.latticeGroup.add(mesh);
             this.atoms.push({
               mesh,
@@ -404,7 +409,7 @@ export class SolidsSceneController {
       );
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     if (this.onLabels) {
       if (this.options.showLabels) {
@@ -448,6 +453,18 @@ export class SolidsSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    return partAnchor(this.scene, this.camera, key);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

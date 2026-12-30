@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -209,7 +210,9 @@ export class TorricelliSceneController {
     this.scene.add(key);
 
     this.buildStaticTankShell();
+    this.dynamicGroup.userData.part = 'head';
     this.scene.add(this.dynamicGroup);
+    this.flowGroup.userData.part = 'jet';
     this.scene.add(this.flowGroup);
 
     this.initJetParticles();
@@ -253,6 +256,7 @@ export class TorricelliSceneController {
     );
     tankCyl.position.set(this.TANK_X, this.TANK_H_MAX / 2, 0);
     tankCyl.renderOrder = 4;
+    tankCyl.userData.part = 'tank';
     this.scene.add(tankCyl);
 
     // Crisp hairline edge lines for left/right tank walls + top/bottom rims
@@ -274,6 +278,7 @@ export class TorricelliSceneController {
     );
     topRim.rotation.x = Math.PI / 2;
     topRim.position.set(this.TANK_X, this.TANK_H_MAX, 0);
+    topRim.userData.part = 'tank';
     this.scene.add(topRim);
 
     const botFloor = new THREE.Mesh(
@@ -281,6 +286,7 @@ export class TorricelliSceneController {
       new THREE.MeshStandardMaterial({ color: '#DEC59D', roughness: 0.45 }),
     );
     botFloor.position.set(this.TANK_X, 0.025, 0);
+    botFloor.userData.part = 'tank';
     this.scene.add(botFloor);
   }
 
@@ -317,6 +323,7 @@ export class TorricelliSceneController {
     );
     water.position.set(this.TANK_X, h1 / 2, 0);
     water.renderOrder = 1;
+    water.userData.part = 'liquid';
     this.dynamicGroup.add(water);
 
     const meniscus = new THREE.Mesh(
@@ -326,6 +333,7 @@ export class TorricelliSceneController {
     meniscus.rotation.x = -Math.PI / 2;
     meniscus.position.set(this.TANK_X, h1, 0);
     meniscus.renderOrder = 2;
+    meniscus.userData.part = 'surface';
     this.dynamicGroup.add(meniscus);
 
     // 2. Small circular orifice / nozzle at height h₂
@@ -335,6 +343,7 @@ export class TorricelliSceneController {
     );
     nozzle.rotation.z = Math.PI / 2;
     nozzle.position.set(orificeX + 0.04, h2, 0);
+    nozzle.userData.part = 'hole';
     this.dynamicGroup.add(nozzle);
 
     // 3. Exact parabolic water jet tube following x = v₂t, y = h₂ - ½gt²
@@ -346,6 +355,7 @@ export class TorricelliSceneController {
       new THREE.TubeGeometry(jetCurve, 44, 0.046, 12, false),
       new THREE.MeshPhysicalMaterial({ color: '#EE7022', transparent: true, opacity: 0.72, roughness: 0.08 }),
     );
+    jetMesh.userData.part = 'jet';
     this.dynamicGroup.add(jetMesh);
 
     // Impact ring on ground showing exact range R
@@ -356,6 +366,7 @@ export class TorricelliSceneController {
     );
     impactDot.rotation.x = -Math.PI / 2;
     impactDot.position.set(impactX, 0.008, 0);
+    impactDot.userData.part = 'r';
     this.dynamicGroup.add(impactDot);
 
     // 4. Optional ghost symmetric orifice arc (h₂ ↔ h₁ - h₂ hits the exact same range R!)
@@ -368,6 +379,7 @@ export class TorricelliSceneController {
         new THREE.LineDashedMaterial({ color: 0xA44612, dashSize: 0.1, gapSize: 0.08 }),
       );
       symLine.computeLineDistances();
+      symLine.userData.part = 'r';
       this.dynamicGroup.add(symLine);
     }
 
@@ -441,7 +453,7 @@ export class TorricelliSceneController {
       );
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     if (this.onLabels) {
       if (this.options.showLabels) {
@@ -482,6 +494,25 @@ export class TorricelliSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    const { h1M, h2M, rangeRM } = this.result;
+    const hole = this.TANK_X + this.TANK_R;
+    const locations: Record<string, [number, number, number]> = {
+      head: [this.TANK_X - this.TANK_R - .72, (h1M + h2M) / 2, .05],
+      height: [hole + .24, h2M / 2, .05], jet: [hole + rangeRM / 2, .75 * h2M, 0],
+      tank: [this.TANK_X - this.TANK_R, h1M / 2, 0],
+    };
+    return partAnchor(this.scene, this.camera, key, locations[key]);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -148,6 +149,7 @@ export class SearleSceneController {
   private disposed = false;
 
   // Dynamic rig references
+  private support = new THREE.Group();
   private refWire!: THREE.Mesh;
   private expWireTop!: THREE.Mesh;
   private expWireBot!: THREE.Mesh;
@@ -320,6 +322,7 @@ export class SearleSceneController {
       ruleSideMat,
     ]);
     rule.position.set(-1.72, 1.9, -0.45);
+    rule.userData.part = 'rule';
     this.scene.add(rule);
   }
 
@@ -368,7 +371,7 @@ export class SearleSceneController {
     // -----------------------------------------------------------------------
     // 1. Overhead Rigid Cast-Iron Wall Bracket & Pin-Vice Wire Chucks
     // -----------------------------------------------------------------------
-    const supportGroup = new THREE.Group();
+    const supportGroup = this.support;
     // Wall flange plate
     const flange = new THREE.Mesh(createChamferedBoxGeo(2.85, 0.42, 0.16, 0.025), ironMat);
     flange.position.set(0, this.TOP_CHUCK_Y + 0.32, -1.56);
@@ -422,6 +425,7 @@ export class SearleSceneController {
       thumbScrew.position.set(cx + (cx < 0 ? -0.14 : 0.14), this.TOP_CHUCK_Y + 0.02, 0);
       supportGroup.add(thumbScrew);
     });
+    supportGroup.userData.part = 'support';
     this.scene.add(supportGroup);
 
     // -----------------------------------------------------------------------
@@ -438,14 +442,17 @@ export class SearleSceneController {
     const wireUnitGeo = new THREE.CylinderGeometry(1, 1, 1, 16);
     this.refWire = new THREE.Mesh(wireUnitGeo, this.wireMaterial);
     this.refWire.castShadow = true;
+    this.refWire.userData.part = 'refwire';
     this.scene.add(this.refWire);
 
     this.expWireTop = new THREE.Mesh(wireUnitGeo, this.expWireMat);
     this.expWireTop.castShadow = true;
+    this.expWireTop.userData.part = 'expwire';
     this.scene.add(this.expWireTop);
 
     this.expWireBot = new THREE.Mesh(wireUnitGeo, this.expWireMat);
     this.expWireBot.castShadow = true;
+    this.expWireBot.userData.part = 'expwire';
     this.scene.add(this.expWireBot);
 
     // -----------------------------------------------------------------------
@@ -453,6 +460,7 @@ export class SearleSceneController {
     // -----------------------------------------------------------------------
     this.frameBGroup = this.createSingleBrassFrame(brassMat, brassDarkMat, chromeMat, knurlMat);
     this.frameBGroup.position.set(-this.WIRE_SPACING / 2, this.FRAME_BASE_Y, 0);
+    this.frameBGroup.userData.part = 'frameb';
     this.scene.add(this.frameBGroup);
 
     // Dead Weight (1.0 kg) suspended from Frame B bottom hook
@@ -487,6 +495,7 @@ export class SearleSceneController {
     ring.position.set(0, -this.FRAME_H / 2 - 0.22, 0);
     deadWtGroup.add(ring);
 
+    deadWtGroup.userData.part = 'deadwt';
     this.frameBGroup.add(deadWtGroup);
 
     // -----------------------------------------------------------------------
@@ -494,11 +503,13 @@ export class SearleSceneController {
     // -----------------------------------------------------------------------
     this.frameAGroup = this.createSingleBrassFrame(brassMat, brassDarkMat, chromeMat, knurlMat);
     this.frameAGroup.position.set(this.WIRE_SPACING / 2, this.FRAME_BASE_Y, 0);
+    this.frameAGroup.userData.part = 'framea';
     this.scene.add(this.frameAGroup);
 
     // Horizontal loose stabilizing link bar behind frames (allows independent vertical slip)
     const linkBar = new THREE.Mesh(createChamferedBoxGeo(this.WIRE_SPACING + 0.04, 0.1, 0.06, 0.012), brassDarkMat);
     linkBar.position.set(0, this.FRAME_BASE_Y + 0.85, -0.2);
+    linkBar.userData.part = 'level';
     this.scene.add(linkBar);
 
     // Knife-edge brass pivot bracket mounted on right face of Frame B
@@ -539,6 +550,7 @@ export class SearleSceneController {
     // Moving micrometer screw assembly
     this.microScrewGroup = new THREE.Group();
     this.microScrewGroup.position.set(0, -0.45, 0.02);
+    this.microScrewGroup.userData.part = 'micro';
     this.frameAGroup.add(this.microScrewGroup);
 
     // Externally threaded leadscrew shaft
@@ -610,6 +622,7 @@ export class SearleSceneController {
     // -----------------------------------------------------------------------
     this.levelPivotGroup = new THREE.Group();
     this.levelPivotGroup.position.set(this.PIVOT_X, this.PIVOT_Y, 0.02);
+    this.levelPivotGroup.userData.part = 'level';
     this.scene.add(this.levelPivotGroup);
 
     const cradleLen = this.EXP_TIP_X - this.PIVOT_X + 0.12;
@@ -728,6 +741,7 @@ export class SearleSceneController {
     this.hangerHitMesh.position.set(0, -this.FRAME_H / 2 - 1.4, 0);
     hangerGroup.add(this.hangerHitMesh);
 
+    hangerGroup.userData.part = 'slotted';
     this.frameAGroup.add(hangerGroup);
 
     // Pre-build pool of 12 slotted 0.5 kg brass weights
@@ -751,6 +765,7 @@ export class SearleSceneController {
       grp.position.set(0, restY, 0);
       this.slottedAnimY.push(restY);
       this.slottedVelY.push(0);
+      grp.userData.part = 'slotted';
       this.slottedMeshes.push(grp);
       this.frameAGroup.add(grp);
     }
@@ -778,6 +793,7 @@ export class SearleSceneController {
     this.vectorGroup.add(this.forceArrow);
     this.vectorGroup.add(this.extArrow);
     this.vectorGroup.visible = this.state.showVectors;
+    this.vectorGroup.userData.part = 'expwire';
     this.scene.add(this.vectorGroup);
   }
 
@@ -928,6 +944,7 @@ export class SearleSceneController {
     };
 
     dom.addEventListener('pointerdown', (e) => {
+      if (dom.closest('[data-mode="inspect"]')) return;
       getNdc(e);
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
       this.raycaster.setFromCamera(this.pointerNdc, this.camera);
@@ -942,6 +959,7 @@ export class SearleSceneController {
     });
 
     dom.addEventListener('pointermove', (e) => {
+      if (dom.closest('[data-mode="inspect"]')) return;
       if (this.draggingMicro && this.onMicrometerDrag) {
         const dy = this.lastDragY - e.clientY; // drag up = turn micrometer upward
         this.lastDragY = e.clientY;
@@ -964,6 +982,7 @@ export class SearleSceneController {
     });
 
     dom.addEventListener('pointerup', (e) => {
+      if (dom.closest('[data-mode="inspect"]')) return;
       if (this.draggingMicro) {
         this.draggingMicro = false;
         this.controls.enabled = true;
@@ -1065,7 +1084,10 @@ export class SearleSceneController {
 
     // Update wires dynamically
     const wireR = 0.01 + (this.state.wireDiameterMm - 0.25) * 0.04;
-    const refTop = this.TOP_CHUCK_Y;
+    // Compress the length scale to keep the clamps and weights in the same camera view.
+    const lift = (this.state.wireLengthM - 1.5) * 0.45;
+    this.support.position.y = lift;
+    const refTop = this.TOP_CHUCK_Y + lift;
     const refBot = this.FRAME_BASE_Y + this.FRAME_H / 2 + 0.14;
     const refLen = refTop - refBot;
     this.refWire.scale.set(wireR, refLen, wireR);
@@ -1149,7 +1171,7 @@ export class SearleSceneController {
       this.extArrow.position.set(this.WIRE_SPACING / 2 + 0.56, this.FRAME_BASE_Y + 0.6, 0.18);
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     // Project 3D callout labels into screen space when enabled
     if (this.onCallouts) {
@@ -1157,7 +1179,10 @@ export class SearleSceneController {
         const w = this.container.clientWidth;
         const h = this.container.clientHeight;
         const projected: ProjectedCallout[] = this.callouts.map((c) => {
-          const v = c.worldPos.clone().project(this.camera);
+          const v = c.worldPos.clone();
+          if (c.id === 'support') v.y += lift;
+          if (c.id === 'refwire' || c.id === 'expwire') v.y += lift / 2;
+          v.project(this.camera);
           const visible = v.z > -1 && v.z < 1 && v.x > -1.05 && v.x < 1.05 && v.y > -1.05 && v.y < 1.05;
           return {
             id: c.id,
@@ -1175,6 +1200,18 @@ export class SearleSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    return partAnchor(this.scene, this.camera, key);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

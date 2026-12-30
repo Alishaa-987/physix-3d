@@ -1,3 +1,4 @@
+import { clearAnchor, partAnchor, pickPart } from './pickPart';
 import { frameApparatus } from './framing';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -223,6 +224,7 @@ export class ArchimedesSceneController {
       new THREE.MeshStandardMaterial({ color: '#DEC59D', roughness: 0.45, metalness: 0.25 }),
     );
     tankBase.position.set(this.TANK_X, this.FLOOR_Y / 2, 0);
+    tankBase.userData.part = 'tank';
     this.scene.add(tankBase);
 
     // Water volume inside Eureka tank filled up to the spout
@@ -233,6 +235,7 @@ export class ArchimedesSceneController {
     );
     tankWater.position.set(this.TANK_X, this.FLOOR_Y + waterH / 2, 0);
     tankWater.renderOrder = 1;
+    tankWater.userData.part = 'liquid';
     this.scene.add(tankWater);
 
     // Water meniscus line
@@ -243,6 +246,7 @@ export class ArchimedesSceneController {
     meniscus.rotation.x = -Math.PI / 2;
     meniscus.position.set(this.TANK_X, this.WATER_SURFACE_Y, 0);
     meniscus.renderOrder = 2;
+    meniscus.userData.part = 'liquid';
     this.scene.add(meniscus);
 
     // Clean transparent Eureka tank glass walls with crisp hairline edges (no chunky black bars!)
@@ -252,6 +256,7 @@ export class ArchimedesSceneController {
       new THREE.LineBasicMaterial({ color: '#5B1A03' }),
     );
     tankEdges.position.set(this.TANK_X, this.FLOOR_Y + this.TANK_H / 2, 0);
+    tankEdges.userData.part = 'tank';
     this.scene.add(tankEdges);
 
     const wallThick = 0.025;
@@ -265,6 +270,7 @@ export class ArchimedesSceneController {
     left.renderOrder = 4;
     const right = left.clone();
     right.position.x = this.TANK_X + this.TANK_W / 2;
+    for (const wall of [front, back, left, right]) wall.userData.part = 'tank';
     this.scene.add(front, back, left, right);
 
     // Crisp glass overflow spout
@@ -275,6 +281,7 @@ export class ArchimedesSceneController {
     ]);
     const spoutMesh = new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 20, 0.08, 16, false), glassMat);
     spoutMesh.renderOrder = 4;
+    spoutMesh.userData.part = 'spout';
     this.scene.add(spoutMesh);
 
     // Animated spilling water arc + droplets
@@ -289,6 +296,7 @@ export class ArchimedesSceneController {
       new THREE.MeshPhysicalMaterial({ color: fColor, transparent: true, opacity: 0.72, roughness: 0.08 }),
     );
     this.spillStreamMesh.visible = false;
+    this.spillStreamMesh.userData.part = 'spout';
     this.scene.add(this.spillStreamMesh);
 
     const dropGeo = new THREE.SphereGeometry(0.042, 10, 10);
@@ -316,6 +324,7 @@ export class ArchimedesSceneController {
     );
     this.objMesh.position.set(this.TANK_X, this.WATER_SURFACE_Y, 0);
     this.objMesh.renderOrder = 3;
+    this.objMesh.userData.part = 'block';
     this.scene.add(this.objMesh);
 
     // Clean sleek Digital Weighing Scale beneath overflow spout
@@ -324,6 +333,7 @@ export class ArchimedesSceneController {
       new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.45, metalness: 0.12 }),
     );
     scaleBody.position.set(this.BEAKER_X, (this.SCALE_TOP_Y - 0.03) / 2, 0);
+    scaleBody.userData.part = 'scale';
     this.scene.add(scaleBody);
 
     const pan = new THREE.Mesh(
@@ -331,6 +341,7 @@ export class ArchimedesSceneController {
       new THREE.MeshStandardMaterial({ color: '#DEC59D', metalness: 0.85, roughness: 0.25 }),
     );
     pan.position.set(this.BEAKER_X, this.SCALE_TOP_Y, 0);
+    pan.userData.part = 'scale';
     this.scene.add(pan);
 
     this.scaleCanvas = document.createElement('canvas');
@@ -346,6 +357,7 @@ export class ArchimedesSceneController {
       new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 }),
     );
     lcdBezel.position.set(this.BEAKER_X, 0.125, 0.66);
+    lcdBezel.userData.part = 'scale';
     this.scene.add(lcdBezel);
 
     const lcdScreen = new THREE.Mesh(
@@ -353,6 +365,7 @@ export class ArchimedesSceneController {
       new THREE.MeshBasicMaterial({ map: this.scaleTex }),
     );
     lcdScreen.position.set(this.BEAKER_X, 0.125, 0.68);
+    lcdScreen.userData.part = 'scale';
     this.scene.add(lcdScreen);
 
     // Small glass catch beaker with crisp edge lines
@@ -364,11 +377,13 @@ export class ArchimedesSceneController {
     );
     beakerGlass.position.set(this.BEAKER_X, this.SCALE_TOP_Y + 0.02 + beakerH / 2, 0);
     beakerGlass.renderOrder = 4;
+    beakerGlass.userData.part = 'beaker';
     this.scene.add(beakerGlass);
 
     const rim = new THREE.Mesh(new THREE.TorusGeometry(beakerR, 0.014, 10, 36), new THREE.MeshBasicMaterial({ color: '#795232' }));
     rim.rotation.x = Math.PI / 2;
     rim.position.set(this.BEAKER_X, this.SCALE_TOP_Y + 0.02 + beakerH, 0);
+    rim.userData.part = 'beaker';
     this.scene.add(rim);
 
     this.beakerWaterMesh = new THREE.Mesh(
@@ -377,6 +392,7 @@ export class ArchimedesSceneController {
     );
     this.beakerWaterMesh.position.set(this.BEAKER_X, this.SCALE_TOP_Y + 0.025, 0);
     this.beakerWaterMesh.renderOrder = 2;
+    this.beakerWaterMesh.userData.part = 'beaker';
     this.scene.add(this.beakerWaterMesh);
   }
 
@@ -503,10 +519,12 @@ export class ArchimedesSceneController {
         0.18,
         0.11,
       );
+      wArrow.userData.part = 'w';
+      fbArrow.userData.part = 'fb';
       this.vectorGroup.add(wArrow, fbArrow);
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (!this.container.hasAttribute('data-video')) this.renderer.render(this.scene, this.camera);
 
     if (this.onLabels) {
       if (this.options.showLabels) {
@@ -555,6 +573,18 @@ export class ArchimedesSceneController {
       }
     }
   };
+
+  public clearAnchor() {
+    clearAnchor(this.scene);
+  }
+
+  public partAnchor(key: string) {
+    return partAnchor(this.scene, this.camera, key);
+  }
+
+  public pickPart(x: number, y: number) {
+    return pickPart(this.scene, this.camera, x, y);
+  }
 
   public dispose(): void {
     this.disposed = true;

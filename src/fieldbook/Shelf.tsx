@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, Play, Search, X } from 'lucide-react';
 import { lessons, numberOf, openLab, readTheory, type Lesson } from './lessons';
 import { Plate, Rule, Spark, Underline } from './Marks';
-import { Telescope } from './Telescope';
+import { TelescopePlate } from './TelescopePlate';
 import { Inside, FloatChallenge } from './Discover';
 
 export type ShelfProps = { bookmarks: string[]; save: (item: Lesson) => void };
@@ -78,7 +78,7 @@ export function Home(shelf: ShelfProps) {
           <Tour/>
         </div>
       </div>
-      <Telescope/>
+      <TelescopePlate />
     </section>
     <Rule/>
     <Inside/>
