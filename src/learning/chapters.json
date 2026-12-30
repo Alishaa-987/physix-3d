@@ -1,0 +1,494 @@
+{
+  "solids": [
+    {
+      "start": 0,
+      "title": "What holds a solid together?",
+      "caption": "Salt and glass both feel hard. Look inside them to see why they behave differently when you heat them.",
+      "roman": "Namak aur glass dono hard hain. Phir garam karne par dono ka reaction alag kyun hai? Chalo andar dekhte hain.",
+      "reading": "Salt at room temperature",
+      "config": {
+        "solidClass": "crystalline",
+        "temperatureC": 25
+      }
+    },
+    {
+      "start": 8,
+      "title": "Look along a row",
+      "caption": "The two colours show two kinds of charged particles in salt. Each row repeats, and opposite charges pull neighbours together.",
+      "roman": "Ye do colours namak ke do types ke particles hain. Har line mein yehi pattern hai. Opposite charges ek doosre ko kheenchte hain.",
+      "reading": "Salt  ·  25 °C",
+      "config": {
+        "solidClass": "crystalline",
+        "temperatureC": 25
+      }
+    },
+    {
+      "start": 18,
+      "title": "Heat the salt",
+      "caption": "Watch the particles shake faster as the salt warms up. They still keep their places, so the crystal holds its shape.",
+      "roman": "Heat barhao to particles tez hilte hain. Abhi ye apni jagah par hain, is liye crystal ki shape same hai.",
+      "reading": "Salt  ·  600 °C",
+      "config": {
+        "solidClass": "crystalline",
+        "temperatureC": 600
+      }
+    },
+    {
+      "start": 27,
+      "title": "When the pattern breaks",
+      "caption": "Salt melts at about eight hundred and one degrees Celsius. At eight hundred and fifty, the particles can slip past each other and the rows disappear.",
+      "roman": "Namak 801 degrees ke aas paas pighalta hai. Ab 850 par dekho, particles ek doosre ke paas se nikal rahe hain. Lines khatam ho gayi hain.",
+      "reading": "Salt  ·  850 °C",
+      "config": {
+        "solidClass": "crystalline",
+        "temperatureC": 850
+      }
+    },
+    {
+      "start": 38,
+      "title": "Compare glass",
+      "caption": "Now look at glass. Nearby particles stay linked, but there are no long rows. Our glass softens slowly over a range of temperatures.",
+      "roman": "Ab glass dekho. Paas ke particles connected hain lekin lambi lines nahi hain. Heat do to glass dheere dheere soft hota hai.",
+      "reading": "Glass  ·  700 °C",
+      "config": {
+        "solidClass": "amorphous",
+        "temperatureC": 700
+      }
+    },
+    {
+      "start": 49,
+      "title": "Follow the chains",
+      "caption": "In a polymer, small units join like beads on a string. Some chains line up and others bend. Rows, irregular groups and chains help us tell these solids apart.",
+      "roman": "Polymer mein chhote parts mil kar chain banate hain. Kuch chains seedhi hain, kuch uljhi hui. Ab rows, groups aur chains dekh kar solids pehchan sakte ho.",
+      "reading": "Polymer  ·  25 °C",
+      "config": {
+        "solidClass": "polymeric",
+        "temperatureC": 25
+      }
+    }
+  ],
+  "bernoulli": [
+    {
+      "start": 0,
+      "title": "Where does the energy go?",
+      "caption": "Water can speed up and climb inside a pipe without another pump. We will see how the push from water behind it makes that possible.",
+      "roman": "Pipe mein pani tez bhi ho sakta hai aur upar bhi ja sakta hai. Dekhte hain peechay se aane wala pressure ye kaam kaise karta hai.",
+      "reading": "Water in a level pipe",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 10,
+        "h1M": 1,
+        "h2M": 1,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    },
+    {
+      "start": 9,
+      "title": "Start with equal ends",
+      "caption": "Set both ends at the same height and make them equally wide. Water enters at one metre per second and leaves at the same speed.",
+      "roman": "Dono ends ki height aur width same rakho. Pani ek metre per second se andar aata hai aur usi speed se bahar jata hai.",
+      "reading": "10 cm at both ends",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 10,
+        "h1M": 1,
+        "h2M": 1,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    },
+    {
+      "start": 18,
+      "title": "Make the exit smaller",
+      "caption": "Cut the outlet diameter in half. There is only a quarter of the space to pass through, but just as much water has to leave each second.",
+      "roman": "Outlet ka diameter aadha karo. Ab pani ke liye sirf ek chauthai jagah hai, lekin har second utna hi pani bahar jana hai.",
+      "reading": "Outlet  ·  5 cm",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 5,
+        "h1M": 1,
+        "h2M": 1,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    },
+    {
+      "start": 28,
+      "title": "Compare the readings",
+      "caption": "The water now moves four times faster. Pressure drops from one hundred and twenty to one hundred and twelve point five kilopascals as water gains speed.",
+      "roman": "Ab pani chaar guna tez hai. Isay tez karne mein energy lagti hai, is liye pressure 120 se gir kar 112.5 kilopascal ho gaya.",
+      "reading": "120 → 112.5 kPa",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 5,
+        "h1M": 1,
+        "h2M": 1,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    },
+    {
+      "start": 39,
+      "title": "Lift the outlet",
+      "caption": "Keep the opening the same size and raise it by one metre. The speed stays the same. The pressure drops again because lifting water takes energy too.",
+      "roman": "Ab size same rakho aur outlet ek metre upar karo. Speed wohi hai. Pani ko upar le jane mein bhi energy lagti hai, is liye pressure aur kam ho gaya.",
+      "reading": "Outlet height  ·  2 m",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 5,
+        "h1M": 1,
+        "h2M": 2,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    },
+    {
+      "start": 50,
+      "title": "Put it together",
+      "caption": "Follow one dot from left to right. In this model we ignore friction. Add up the energy from pressure, speed and height, and the total stays the same.",
+      "roman": "Ek dot ko left se right tak dekho. Yahan friction ignore ki hai. Pressure, speed aur height ki energy ko add karo to total same rehta hai.",
+      "reading": "Outlet pressure  ·  102.7 kPa",
+      "config": {
+        "fluidId": "water",
+        "d1Cm": 10,
+        "d2Cm": 5,
+        "h1M": 1,
+        "h2M": 2,
+        "v1Ms": 1,
+        "p1KPa": 120,
+        "dtSec": 0.4
+      }
+    }
+  ],
+  "venturi": [
+    {
+      "start": 0,
+      "title": "Read speed from two levels",
+      "caption": "How can you measure flow without putting anything in its way? This pipe uses a narrow middle and two tubes to make a pressure change visible.",
+      "roman": "Pani ka rasta roke baghair flow ka pata kaise chalega? Is pipe ke beech ka hissa patla hai. Upar ki do tubes pressure ka farq dikhati hain.",
+      "reading": "Venturi meter",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 4,
+        "v1Ms": 1,
+        "p1KPa": 110
+      }
+    },
+    {
+      "start": 9,
+      "title": "Follow the water",
+      "caption": "Set the inlet speed to one metre per second. Each second the same amount of water passes through the wide end and the narrow middle, called the throat.",
+      "roman": "Inlet par speed ek metre per second rakho. Har second jitna pani andar aata hai utna hi beech se guzarta hai. Is patle part ko throat kehte hain.",
+      "reading": "Inlet radius  ·  5 cm",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 4,
+        "v1Ms": 1,
+        "p1KPa": 110
+      }
+    },
+    {
+      "start": 19,
+      "title": "Narrow the throat",
+      "caption": "Set the throat radius to half the inlet radius. The water has a quarter of the space, so it moves four times as fast here.",
+      "roman": "Throat ka radius inlet ka aadha karo. Pani ke paas ab ek chauthai space hai. Is liye yahan speed chaar guna ho gayi.",
+      "reading": "Throat  ·  2.5 cm",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 2.5,
+        "v1Ms": 1,
+        "p1KPa": 110
+      }
+    },
+    {
+      "start": 29,
+      "title": "Watch the tubes",
+      "caption": "In the throat the water speeds up and its pressure drops. The lower pressure pushes water less far up the second tube. Compare the two levels.",
+      "roman": "Throat mein pani tez hai aur pressure kam hai. Kam pressure pani ko doosri tube mein itna upar nahi dhakel pata. Dono levels compare karo.",
+      "reading": "Gap  ·  about 77 cm",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 2.5,
+        "v1Ms": 1,
+        "p1KPa": 110
+      }
+    },
+    {
+      "start": 40,
+      "title": "Slow down the flow",
+      "caption": "Now halve the inlet speed. Both speeds fall by half. The pressure gap depends on speed squared, so the difference in levels falls to one quarter.",
+      "roman": "Ab inlet ki speed aadhi karo. Dono speeds aadhi ho gayi hain. Gap speed ke square par depend karta hai, is liye gap ab chauthai reh gaya.",
+      "reading": "Inlet  ·  0.5 m/s",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 2.5,
+        "v1Ms": 0.5,
+        "p1KPa": 110
+      }
+    },
+    {
+      "start": 51,
+      "title": "Use the meter",
+      "caption": "The gap is now about nineteen centimetres. With the pipe sizes known, this gap tells us how fast the water flows. A larger gap means faster flow in this same pipe.",
+      "roman": "Ab gap lagbhag 19 centimetre hai. Pipe ke sizes pata hon to gap se flow nikal sakte hain. Isi pipe mein bara gap matlab tez flow.",
+      "reading": "Gap  ·  about 19 cm",
+      "config": {
+        "fluidId": "water",
+        "r1Cm": 5,
+        "r2Cm": 2.5,
+        "v1Ms": 0.5,
+        "p1KPa": 110
+      }
+    }
+  ],
+  "torricelli": [
+    {
+      "start": 0,
+      "title": "Why does water shoot out?",
+      "caption": "Watch the stream from this small hole. We want to know what makes water come out faster, and where to put the hole to send it farthest.",
+      "roman": "Is chhote hole se pani nikal raha hai. Dekhte hain pani kab tez nikalta hai aur hole kahan ho to pani sab se door jaye.",
+      "reading": "An open tank",
+      "config": {
+        "h1M": 1.5,
+        "h2M": 1,
+        "fluidDensityKgM3": 1000
+      }
+    },
+    {
+      "start": 10,
+      "title": "Measure the depth",
+      "caption": "The surface is one and a half metres above the floor. The hole is one metre high. That leaves half a metre of water pushing down above the hole.",
+      "roman": "Pani ka level floor se dedh metre hai. Hole ek metre par hai. Yani hole ke upar aadha metre pani hai. Yehi pani pressure bana raha hai.",
+      "reading": "Depth  ·  0.50 m",
+      "config": {
+        "h1M": 1.5,
+        "h2M": 1,
+        "fluidDensityKgM3": 1000
+      }
+    },
+    {
+      "start": 20,
+      "title": "Add more water",
+      "caption": "Raise the surface to three metres. The depth above the hole is now four times as large. Watch the stream reach farther as the exit speed doubles.",
+      "roman": "Level teen metre tak le jao. Hole ke upar ab chaar guna zyada pani ki depth hai. Speed double ho gayi hai aur pani door tak ja raha hai.",
+      "reading": "3.13 → 6.26 m/s",
+      "config": {
+        "h1M": 3,
+        "h2M": 1,
+        "fluidDensityKgM3": 1000
+      }
+    },
+    {
+      "start": 31,
+      "title": "Watch the curve",
+      "caption": "Water leaves sideways. Gravity pulls it down as it travels forward. The distance it covers depends on both its starting speed and how long it falls.",
+      "roman": "Pani aage nikalta hai aur gravity usay neeche kheenchti hai. Kitna door jayega? Ye speed aur neeche girne ke time dono par depend karta hai.",
+      "reading": "Range  ·  2.83 m",
+      "config": {
+        "h1M": 3,
+        "h2M": 1,
+        "fluidDensityKgM3": 1000
+      }
+    },
+    {
+      "start": 42,
+      "title": "Move the hole higher",
+      "caption": "Move the hole up to two metres. Less water sits above it, so the stream slows down. It falls for longer and lands at the same distance as before.",
+      "roman": "Hole ko do metre par le jao. Upar pani kam hai to speed kam hai. Lekin girne ka time zyada mil gaya, is liye pani pehle jitni door hi gaya.",
+      "reading": "Range  ·  still 2.83 m",
+      "config": {
+        "h1M": 3,
+        "h2M": 2,
+        "fluidDensityKgM3": 1000
+      }
+    },
+    {
+      "start": 54,
+      "title": "Find the longest reach",
+      "caption": "Now put the hole halfway up the water. The stream reaches three metres. A hole here gives the best balance between speed and time in the air.",
+      "roman": "Ab hole ko pani ki height ke bilkul beech mein rakho. Pani teen metre door jata hai. Yahan speed aur time ka best balance milta hai.",
+      "reading": "Height  ·  1.5 m",
+      "config": {
+        "h1M": 3,
+        "h2M": 1.5,
+        "fluidDensityKgM3": 1000
+      }
+    }
+  ],
+  "archimedes": [
+    {
+      "start": 0,
+      "title": "What keeps a block up?",
+      "caption": "Why does one block float while another sinks? Water pushes up on the block. We can measure that push by collecting the water that spills out.",
+      "roman": "Ek block tairta hai aur doosra kyun doob jata hai? Pani block ko upar push karta hai. Jo pani bahar aata hai us se hum ye push measure karenge.",
+      "reading": "Upward push and weight",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 500,
+        "objectVolumeLiters": 1
+      }
+    },
+    {
+      "start": 11,
+      "title": "Start with a light block",
+      "caption": "Fill the tank to the spout. Zero the scale with the empty cup. This one litre block is half as dense as water, so half of it sits underwater.",
+      "roman": "Tank ko pipe tak bharo aur khaali cup rakh kar scale zero karo. Ek litre ke block ki density pani se aadhi hai. Is liye aadha block pani ke andar hai.",
+      "reading": "Block  ·  500 kg/m³",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 500,
+        "objectVolumeLiters": 1
+      }
+    },
+    {
+      "start": 22,
+      "title": "Follow the overflow",
+      "caption": "The part below the surface takes up space that water used to fill. Half a litre of water goes through the spout and into the cup.",
+      "roman": "Block ka jo part andar gaya us ne pani ki jagah le li. Ab aadha litre pani pipe se hota hua cup mein aa gaya.",
+      "reading": "Collected water  ·  0.5 L",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 500,
+        "objectVolumeLiters": 1
+      }
+    },
+    {
+      "start": 31,
+      "title": "Measure the push",
+      "caption": "The scale shows five hundred grams. That water weighs four point nine newtons. This is exactly how hard the water pushes up on our floating block.",
+      "roman": "Scale par 500 gram hain. Is pani ka weight 4.9 newton hai. Pani block ko itni hi force se upar push kar raha hai.",
+      "reading": "500 g  ·  4.9 N",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 500,
+        "objectVolumeLiters": 1
+      }
+    },
+    {
+      "start": 42,
+      "title": "Match the densities",
+      "caption": "Make the block as dense as water. It now fits entirely under the surface. Its weight and the upward push balance, so it can stay there.",
+      "roman": "Block ki density pani ke barabar karo. Ab poora block andar hai. Neeche ka weight aur upar ka push equal hain, is liye block wahin ruk sakta hai.",
+      "reading": "Both  ·  1,000 kg/m³",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 1000,
+        "objectVolumeLiters": 1
+      }
+    },
+    {
+      "start": 53,
+      "title": "Make the same block heavier",
+      "caption": "Increase the density again. The block cannot push aside any more water, but it weighs more. It sinks. The upward push still equals the weight of the spilled water.",
+      "roman": "Ab density aur barhao. Block ka weight barh gaya lekin is se zyada pani bahar nahi nikal sakta. Block doob gaya. Upar ka push ab bhi bahar nikle pani ke weight jitna hai.",
+      "reading": "Block  ·  1,500 kg/m³",
+      "config": {
+        "fluidDensityKgM3": 1000,
+        "objectDensityKgM3": 1500,
+        "objectVolumeLiters": 1
+      }
+    }
+  ],
+  "searle": [
+    {
+      "start": 0,
+      "title": "Can steel stretch?",
+      "caption": "Hang a weight from a steel wire and it stretches a tiny amount. We will measure that change to find how stiff the material is.",
+      "roman": "Steel ki wire par weight lagao to wo thori si lambi hoti hai. Is chhoti si change ko measure karke dekhenge ke steel ko stretch karna kitna mushkil hai.",
+      "reading": "Steel wire  ·  1.50 m",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 0,
+        "micrometerMm": 0
+      }
+    },
+    {
+      "start": 9,
+      "title": "Why two wires?",
+      "caption": "Measure the wire length and thickness. Leave the weight on the left wire alone. Comparing the two wires helps cancel small changes caused by room temperature.",
+      "roman": "Pehle wire ki length aur motai naap lo. Left wali wire ka weight same rakho. Dono ko compare karne se room ki garmi ka effect kam ho jata hai.",
+      "reading": "Diameter  ·  0.36 mm",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 0,
+        "micrometerMm": 0
+      }
+    },
+    {
+      "start": 20,
+      "title": "Take a starting reading",
+      "caption": "Turn the screw until the bubble sits in the middle. Write down the reading now. We will come back to this same bubble position after adding a weight.",
+      "roman": "Screw ghumao aur bubble ko beech mein lao. Ab reading likh lo. Weight lagane ke baad bubble ko phir isi jagah lana hai.",
+      "reading": "Start  ·  0.00 mm",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 0,
+        "micrometerMm": 0
+      }
+    },
+    {
+      "start": 30,
+      "title": "Add a disc",
+      "caption": "Add a half kilogram disc on the right. The extra pull stretches the wire and lowers the right frame. Now the level tilts and the bubble moves.",
+      "roman": "Right side par aadha kilo ka disc lagao. Wire thori lambi ho gayi aur right frame neeche aa gaya. Level tedha hua to bubble bhi hil gaya.",
+      "reading": "Extra pull  ·  4.9 N",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 1,
+        "micrometerMm": 0
+      }
+    },
+    {
+      "start": 41,
+      "title": "Measure the stretch",
+      "caption": "Turn the screw to centre the bubble again. Subtract the starting reading. The difference, about zero point three six millimetres, tells us how much the wire stretched.",
+      "roman": "Screw se bubble ko dobara centre mein lao. Nayi reading mein se pehli reading minus karo. Farq 0.36 millimetre hai, yani wire itni lambi hui.",
+      "reading": "Stretch  ·  0.36 mm",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 1,
+        "micrometerMm": 0.36
+      }
+    },
+    {
+      "start": 54,
+      "title": "Compare two loads",
+      "caption": "Add a second disc and rebalance. Double the pull gives twice the stretch here. We use the pull, stretch and wire dimensions to calculate stiffness, called Young’s modulus.",
+      "roman": "Ek aur disc laga kar bubble centre karo. Yahan force double hui to stretch bhi double ho gaya. Force, stretch, length aur motai se Young's modulus nikalta hai. Ye batata hai material kitna stiff hai.",
+      "reading": "9.8 N  ·  0.72 mm",
+      "config": {
+        "materialId": "steel",
+        "wireDiameterMm": 0.36,
+        "wireLengthM": 1.5,
+        "slottedCount": 2,
+        "micrometerMm": 0.72
+      }
+    }
+  ]
+}
