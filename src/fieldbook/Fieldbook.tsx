@@ -4,8 +4,13 @@ import { lessonFor, type Lesson } from './lessons';
 import { Home, Index, type ShelfProps } from './Shelf';
 import { Notebook, Practice, Theory } from './Study';
 import { Shards } from './Marks';
+import { BeforeLab } from '../learning/BeforeLab';
+import { leaveLab, pending, useJournal } from '../learning/journal';
+import { LabMode, type Mode } from '../learning/mode';
+import type { ExperimentId } from '../components/ExperimentSwitcher';
 
 const Simulation = lazy(() => import('../App'));
+const FallbackQuiz = lazy(() => import('../learning/Challenge').then(m => ({ default: m.Challenge })));
 const pages = [
   ['/', 'Home'],
   ['/experiments', 'Experiments'],
@@ -86,10 +91,10 @@ class WebGLBoundary extends Component<{topic: Lesson; children: ReactNode}, {err
   static getDerivedStateFromError() { return {error: true}; }
   render() {
     if (!this.state.error) return this.props.children;
-    return <div className="notice margin">
-      <h1>The lab could not open</h1>
-      <p>Check that WebGL is enabled and reload this page. You can still read the lesson.</p>
-      <a className="press inked" href={'/theory?topic=' + this.props.topic.slug}>Read theory</a>
+    return <div className="lab-recovery margin">
+      <h1>The 3D model could not open</h1>
+      <p>Enable WebGL and reload to use the model. You can still answer the questions below.</p>
+      <Suspense fallback={<p>Loading questions…</p>}><FallbackQuiz id={this.props.topic.slug}/></Suspense>
     </div>;
   }
 }
@@ -102,7 +107,21 @@ function loadShelf() {
 }
 
 export function Fieldbook() {
-  const [url, setUrl] = useState(() => new URL(location.href));
+  const {run, saved} = useJournal();
+  const [url, setUrl] = useState(() => {
+    const active = pending();
+    return active ? new URL('/lab?experiment=' + active.topic, location.href) : new URL(location.href);
+  });
+  const [mode, changeMode] = useState<Mode>(() => run ? 'challenge' : 'explore');
+  const [blocked, block] = useState(false);
+  function setMode(next: Mode) {
+    changeMode(next);
+    block(false);
+  }
+  function finishFirst() {
+    block(true);
+    changeMode('challenge');
+  }
   const [bookmarks, mark] = useState(loadShelf);
   const [storageWarning, warn] = useState(false);
   const path = url.pathname.replace(/\/$/, '') || '/';
@@ -123,7 +142,18 @@ export function Fieldbook() {
   };
 
   useEffect(() => {
-    const sync = () => setUrl(new URL(location.href));
+    if (pending() && url.href !== location.href) history.replaceState(null, '', url.href);
+    const sync = () => {
+      const active = pending();
+      if (active) {
+        const current = '/lab?experiment=' + active.topic;
+        if (location.pathname + location.search !== current) {
+          history.replaceState(null, '', current);
+          finishFirst();
+        }
+      } else leaveLab();
+      setUrl(new URL(location.href));
+    };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
@@ -138,6 +168,15 @@ export function Fieldbook() {
     }
   }, [url, path, lab]);
 
+  function navigate(href: string) {
+    if (pending()) { finishFirst(); return; }
+    leaveLab();
+    history.pushState(null, '', href);
+    setUrl(new URL(location.href));
+  }
+  function switchLab(id: ExperimentId) {
+    navigate('/lab?experiment=' + id);
+  }
   function follow(event: MouseEvent<HTMLDivElement>) {
     const link = (event.target as Element).closest('a');
     if (!link || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey ||
@@ -145,8 +184,7 @@ export function Fieldbook() {
       link.origin !== location.origin || link.hash) return;
     event.preventDefault();
     if (link.href === location.href) { window.scrollTo(0, 0); return; }
-    history.pushState(null, '', link.href);
-    setUrl(new URL(link.href));
+    navigate(link.href);
   }
 
   let view: ReactNode;
@@ -156,11 +194,18 @@ export function Fieldbook() {
     case '/practice': view = <Practice/>; break;
     case '/notebook': view = <Notebook {...shelf} topic={topic}/>; break;
     case '/lab':
-      view = <WebGLBoundary topic={topic}>
+      if (!run || run.topic !== topic.slug) {
+        view = <BeforeLab topic={topic} begin={() => {
+          setMode('explore');
+          window.scrollTo(0, 0);
+        }}/>;
+        break;
+      }
+      view = <LabMode.Provider value={{mode, setMode, blocked}}><WebGLBoundary topic={topic}>
         <Suspense fallback={<p role="status" className="preparing">Setting up the apparatus…</p>}>
-          <Simulation key={topic.slug} startAt={topic.slug} />
+          <Simulation key={topic.slug} startAt={topic.slug} setExp={switchLab} />
         </Suspense>
-      </WebGLBoundary>;
+      </WebGLBoundary></LabMode.Provider>;
       break;
     default: view = <Home {...shelf}/>;
   }
@@ -168,6 +213,7 @@ export function Fieldbook() {
   return <div className={lab ? 'fieldbook workroom' : 'fieldbook'} onClick={follow}>
     <a className="skip" href="#reading">Skip to content</a>
     <Masthead path={path}/>
+    {!saved && <div className="save-warning" role="status">Browser storage is unavailable. Keep this page open to retain your progress.</div>}
     {storageWarning && <div className="save-warning" role="status">Storage is blocked. Bookmarks will last until this page reloads.</div>}
     <main id="reading" tabIndex={-1} ref={region}>
       <div key={path} className="page-face">{view}</div>

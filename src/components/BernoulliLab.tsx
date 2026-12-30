@@ -1,10 +1,11 @@
+import { flowNote } from '../learning/results';
+import { LabDesk } from '../learning/LabDesk';
+import { Parameter, LiveNote } from '../learning/Controls';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Pause,
-  Play,
   RotateCcw,
   SlidersHorizontal,
   Table2,
@@ -44,8 +45,8 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
   const ctrlRef = useRef<BernoulliSceneController | null>(null);
 
   const [config, setConfig] = useState<BernoulliConfig>(DEFAULT_CONFIG);
-  const [playing, setPlaying] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
+
+  const [showLabels, setShowLabels] = useState(false);
   const [showVectors, setShowVectors] = useState(true);
   const [showStandpipes, setShowStandpipes] = useState(false);
   const [showPacket, setShowPacket] = useState(true);
@@ -64,7 +65,7 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
     const ctrl = new BernoulliSceneController(
       el,
       config,
-      { playing, showLabels, showVectors, showStandpipes, showPacket, continuousSlug },
+      { playing: true, showLabels, showVectors, showStandpipes, showPacket, continuousSlug },
       setLabels,
     );
     ctrlRef.current = ctrl;
@@ -77,14 +78,14 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
 
   useEffect(() => {
     ctrlRef.current?.update(config, {
-      playing,
+      playing: true,
       showLabels,
       showVectors,
       showStandpipes,
       showPacket,
       continuousSlug,
     });
-  }, [config, playing, showLabels, showVectors, showStandpipes, showPacket, continuousSlug]);
+  }, [config, showLabels, showVectors, showStandpipes, showPacket, continuousSlug]);
 
   const handleCam = (id: BernoulliCameraPreset) => {
     setActiveCam(id);
@@ -95,8 +96,75 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
   const maxTotal = Math.max(1, res.total1, res.total2);
   const pct = (val: number) => `${Math.max(0, (val / maxTotal) * 100).toFixed(1)}%`;
 
+  const controls = {
+    interval: <Parameter name="Flow sample time" unit="s" min={0.1} max={1} step={0.1}
+      value={config.dtSec} onChange={dtSec => setConfig(p => ({...p, dtSec}))} />,
+    inletDiameter: <Parameter name="Inlet diameter" unit="cm"
+      min={6}
+      max={14}
+      step={0.5}
+      value={config.d1Cm}
+      onChange={value => setConfig((p) => ({ ...p, d1Cm: value }))}
+    />,
+    outletDiameter: <Parameter name="Outlet diameter" unit="cm"
+      min={3.5}
+      max={11}
+      step={0.5}
+      value={config.d2Cm}
+      onChange={value => setConfig((p) => ({ ...p, d2Cm: value }))}
+    />,
+    inletHeight: <Parameter name="Inlet height" unit="m"
+      min={0.5}
+      max={1.8}
+      step={0.05}
+      value={config.h1M}
+      onChange={value => setConfig((p) => ({ ...p, h1M: value }))}
+    />,
+    outletHeight: <Parameter name="Outlet height" unit="m"
+      min={0.8}
+      max={3.0}
+      step={0.05}
+      value={config.h2M}
+      onChange={value => setConfig((p) => ({ ...p, h2M: value }))}
+    />,
+    inletSpeed: <Parameter name="Inlet speed" unit="m/s"
+      min={0.4}
+      max={3.8}
+      step={0.1}
+      value={config.v1Ms}
+      onChange={value => setConfig((p) => ({ ...p, v1Ms: value }))}
+    />,
+    inletPressure: <Parameter name="Inlet pressure" unit="kPa"
+      min={40}
+      max={200}
+      step={2}
+      value={config.p1KPa}
+      onChange={value => setConfig((p) => ({ ...p, p1KPa: value }))}
+    />,
+    materials: <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 6 }}>
+      {(Object.keys(FLUID_PRESETS) as FluidId[]).map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`mat-pill ${config.fluidId === id ? 'active' : ''}`}
+          onClick={() => setConfig((p) => ({ ...p, fluidId: id }))}
+        >
+          {id.charAt(0).toUpperCase() + id.slice(1)}
+        </button>
+      ))}
+    </div>,
+  };
+
   return (
-    <div className="app-shell">
+    <LabDesk id="bernoulli" host={mountRef} controller={ctrlRef}
+      controls={controls}
+      restoreSetup={() => { setConfig(config); setTab(tab); }}
+      onTry={(values, keepView) => {
+        setConfig({ ...DEFAULT_CONFIG, ...values });
+        if (!keepView) handleCam('textbook');
+        setTab('controls');
+        setMobileOpen(true);
+      }}>
       <div className="viewport" ref={mountRef}>
         {/* Top Floating Header */}
         <div className="top-bar">
@@ -112,15 +180,6 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
 
           <div className="top-actions">
             <ExperimentSwitcher active="bernoulli" onChange={onSwitchExperiment} />
-            <button
-              type="button"
-              className={`icon-pill ${playing ? 'active' : ''}`}
-              onClick={() => setPlaying((p) => !p)}
-              title={playing ? 'Pause flow' : 'Play flow'}
-            >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-              <span className="hide-sm">{playing ? 'Pause' : 'Play'}</span>
-            </button>
             <button
               type="button"
               className={`icon-pill ${showLabels ? 'active' : ''}`}
@@ -157,7 +216,7 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
             .filter((l) => l.visible)
             .map((l) => (
               <div
-                key={l.id}
+                key={l.id} data-part={l.id}
                 className={`book-label ${l.tone ?? 'default'}`}
                 style={{ left: `${l.x}px`, top: `${l.y}px` }}
               >
@@ -217,6 +276,7 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
         </div>
 
         <div className="panel-body">
+          <LiveNote text={flowNote(res)} />
           {tab === 'controls' ? (
             <>
               {/* Live Summary Readout */}
@@ -272,63 +332,19 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Inlet Diameter (d₁)</span>
-                    <span className="mono">{config.d1Cm.toFixed(1)} cm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={6}
-                    max={14}
-                    step={0.5}
-                    value={config.d1Cm}
-                    onChange={(e) => setConfig((p) => ({ ...p, d1Cm: parseFloat(e.target.value) }))}
-                  />
+                  {controls.inletDiameter}
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Outlet Diameter (d₂)</span>
-                    <span className="mono">{config.d2Cm.toFixed(1)} cm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={3.5}
-                    max={11}
-                    step={0.5}
-                    value={config.d2Cm}
-                    onChange={(e) => setConfig((p) => ({ ...p, d2Cm: parseFloat(e.target.value) }))}
-                  />
+                  {controls.outletDiameter}
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Lower Height (h₁)</span>
-                    <span className="mono">{config.h1M.toFixed(2)} m</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={1.8}
-                    step={0.05}
-                    value={config.h1M}
-                    onChange={(e) => setConfig((p) => ({ ...p, h1M: parseFloat(e.target.value) }))}
-                  />
+                  {controls.inletHeight}
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Upper Height (h₂)</span>
-                    <span className="mono">{config.h2M.toFixed(2)} m</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.8}
-                    max={3.0}
-                    step={0.05}
-                    value={config.h2M}
-                    onChange={(e) => setConfig((p) => ({ ...p, h2M: parseFloat(e.target.value) }))}
-                  />
+                  {controls.outletHeight}
                 </div>
               </div>
 
@@ -339,47 +355,15 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Inlet Speed (v₁)</span>
-                    <span className="mono">{config.v1Ms.toFixed(2)} m/s</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.4}
-                    max={3.8}
-                    step={0.1}
-                    value={config.v1Ms}
-                    onChange={(e) => setConfig((p) => ({ ...p, v1Ms: parseFloat(e.target.value) }))}
-                  />
+                  {controls.inletSpeed}
                 </div>
 
                 <div className="field">
-                  <div className="field-head">
-                    <span>Inlet Pressure (P₁)</span>
-                    <span className="mono">{config.p1KPa.toFixed(0)} kPa</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={40}
-                    max={200}
-                    step={2}
-                    value={config.p1KPa}
-                    onChange={(e) => setConfig((p) => ({ ...p, p1KPa: parseFloat(e.target.value) }))}
-                  />
+                  {controls.inletPressure}
+                  {controls.interval}
                 </div>
 
-                <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 6 }}>
-                  {(Object.keys(FLUID_PRESETS) as FluidId[]).map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`mat-pill ${config.fluidId === id ? 'active' : ''}`}
-                      onClick={() => setConfig((p) => ({ ...p, fluidId: id }))}
-                    >
-                      {id.charAt(0).toUpperCase() + id.slice(1)}
-                    </button>
-                  ))}
-                </div>
+                {controls.materials}
               </div>
 
               {/* Textbook Diagram Overlays */}
@@ -561,6 +545,6 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
           </div>
         </div>
       )}
-    </div>
+    </LabDesk>
   );
 };

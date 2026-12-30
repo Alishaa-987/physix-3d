@@ -4,6 +4,7 @@ import { lessons, numberOf, openLab, readTheory, writeNote, type Lesson } from '
 import { Plate, Spark } from './Marks';
 import { Entry, type ShelfProps } from './Shelf';
 import { useLabNote } from './useLabNote';
+import { MistakeBook } from '../learning/BeforeLab';
 
 function Contents({current, notebook = false}: {current: Lesson; notebook?: boolean}) {
   return <nav aria-label="Choose a topic" className="contents">
@@ -105,6 +106,7 @@ export function Notebook({topic, ...shelf}: {topic: Lesson} & ShelfProps) {
   return <section className="spread margin journal">
     <div className="smalltype overline"><i/> Personal notes <Spark/> This browser</div>
     <h1>Notebook</h1>
+    <MistakeBook/>
     <div className="columns">
       <Contents current={topic} notebook/>
       <section className="paper-pad" key={topic.slug}>

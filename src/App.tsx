@@ -1,3 +1,6 @@
+import { wireNote } from './learning/results';
+import { LabDesk } from './learning/LabDesk';
+import { Parameter, LiveNote } from './learning/Controls';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -69,7 +72,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
   const [activeCam, setActiveCam] = useState<CameraPresetId>('full');
   const [tab, setTab] = useState<'lab' | 'table'>('lab');
   const [mobileOpen, setMobileOpen] = useState(true);
-  const [showLabels, setShowLabels] = useState(() => window.innerWidth > 900);
+  const [showLabels, setShowLabels] = useState(false);
   const [showVectors, setShowVectors] = useState(false);
   const [showStressHeatmap, setShowStressHeatmap] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
@@ -351,8 +354,76 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
   const bubbleStatus = computeBubbleOffset(micrometerMm, physics.totalExtensionMm, jitterMm);
   const mat = WIRE_MATERIALS[config.materialId];
 
+  const controls = {
+    realLabMode: <label className="toggle-line">
+      <span>Real Lab Mode (Zero error, creep &amp; snap)</span>
+      <input
+        type="checkbox"
+        checked={config.realLabMode}
+        onChange={(e) =>
+          setConfig((p) => ({ ...p, realLabMode: e.target.checked }))
+        }
+      />
+    </label>,
+    addedDiscs: <Parameter integer name="Added discs" unit="discs" min={0} max={MAX_SLOTTED_WEIGHTS} step={1}
+      value={config.slottedCount} disabled={snapped} onChange={value => {
+        const count = value;
+        setPhaseMode(count < config.slottedCount ? 'unloading' : 'loading');
+        setConfig(p => ({ ...p, slottedCount: count }));
+      }} />,
+    micrometer: <Parameter name="Micrometer" unit="mm"
+      min={MICROMETER_MIN_MM}
+      max={MICROMETER_MAX_MM}
+      step={0.01}
+      value={micrometerMm}
+      onChange={value => handleAdjustMicrometer(value)}
+    />,
+    materials: <div className="mat-pills" style={{ marginBottom: 10 }}>
+      {(Object.keys(WIRE_MATERIALS) as WireMaterialId[]).map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`mat-pill ${config.materialId === id ? 'active' : ''}`}
+          onClick={() => handleMaterialChange(id)}
+        >
+          {id.charAt(0).toUpperCase() + id.slice(1)}
+        </button>
+      ))}
+    </div>,
+    wireLength: <Parameter name="Wire length" unit="m"
+      min={1.0}
+      max={2.5}
+      step={0.1}
+      value={config.wireLengthM}
+      onChange={value =>
+        setConfig((p) => ({ ...p, wireLengthM: value }))
+      }
+    />,
+    wireDiameter: <Parameter name="Wire diameter" unit="mm"
+      min={0.26}
+      max={0.54}
+      step={0.02}
+      value={config.wireDiameterMm}
+      onChange={value =>
+        setConfig((p) => ({ ...p, wireDiameterMm: value }))
+      }
+    />,
+  };
+
   return (
-    <div className="app-shell">
+    <LabDesk id="searle" host={mountRef} controller={controllerRef}
+      controls={controls}
+      restoreSetup={() => {
+        setConfig(config); setMicrometerMm(micrometerMm); setSnapped(snapped);
+        setPermanentSetMm(permanentSetMm); setPhaseMode(phaseMode); setTab(tab); setRows(rows);
+      }}
+      onTry={(values, keepView) => {
+        const { micrometerMm, ...setup } = values;
+        setSnapped(false); setPermanentSetMm(0); setMicrometerMm(Number(micrometerMm));
+        setConfig({ ...INITIAL_CONFIG, ...setup }); setTab('lab'); setPhaseMode('loading');
+        if (!keepView) handleSelectCamera('full');
+        setMobileOpen(true);
+      }}>
       {/* Main Interactive 3D Viewport */}
       <div className="viewport" ref={mountRef}>
         {/* Floating Header */}
@@ -455,7 +526,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
             .filter((c) => c.visible)
             .map((c) => (
               <div
-                key={c.id}
+                key={c.id} data-part={c.id}
                 className="callout-pin"
                 data-align={c.id === 'level' ? 'above' : c.align}
                 style={{ left: `${c.x}px`, top: `${c.y}px` }}
@@ -524,6 +595,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
         </div>
 
         <div className="panel-body">
+          <LiveNote text={wireNote(physics, bubbleStatus.isBalanced)} />
           {tab === 'lab' ? (
             <>
               {/* Live Instrument Readout */}
@@ -567,8 +639,8 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
               <div className="card">
                 <div className="card-title">
                   <span>Slotted Brass Weights (0.5 kg each)</span>
-                  <span className="mono">{config.slottedCount}/{MAX_SLOTTED_WEIGHTS}</span>
                 </div>
+                {controls.addedDiscs}
                 <div className="btn-row" style={{ marginBottom: 8 }}>
                   <button
                     type="button"
@@ -617,14 +689,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
                     {bubbleStatus.isBalanced ? 'NULL ✓' : 'LEVEL BUBBLE'}
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min={MICROMETER_MIN_MM}
-                  max={MICROMETER_MAX_MM}
-                  step={0.01}
-                  value={micrometerMm}
-                  onChange={(e) => handleAdjustMicrometer(parseFloat(e.target.value))}
-                />
+                {controls.micrometer}
                 <div className="micro-nudge">
                   <button type="button" onClick={() => handleAdjustMicrometer(micrometerMm - 0.1)}>
                     −0.10
@@ -646,49 +711,12 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
                 <div className="card-title">
                   <span>Wire Properties</span>
                 </div>
-                <div className="mat-pills" style={{ marginBottom: 10 }}>
-                  {(Object.keys(WIRE_MATERIALS) as WireMaterialId[]).map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`mat-pill ${config.materialId === id ? 'active' : ''}`}
-                      onClick={() => handleMaterialChange(id)}
-                    >
-                      {id.charAt(0).toUpperCase() + id.slice(1)}
-                    </button>
-                  ))}
+                {controls.materials}
+                <div className="field">
+                  {controls.wireLength}
                 </div>
                 <div className="field">
-                  <div className="field-head">
-                    <span>Wire Length (L)</span>
-                    <span className="mono">{config.wireLengthM.toFixed(2)} m</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1.0}
-                    max={2.5}
-                    step={0.1}
-                    value={config.wireLengthM}
-                    onChange={(e) =>
-                      setConfig((p) => ({ ...p, wireLengthM: parseFloat(e.target.value) }))
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <div className="field-head">
-                    <span>Wire Diameter (d)</span>
-                    <span className="mono">{config.wireDiameterMm.toFixed(2)} mm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.26}
-                    max={0.54}
-                    step={0.02}
-                    value={config.wireDiameterMm}
-                    onChange={(e) =>
-                      setConfig((p) => ({ ...p, wireDiameterMm: parseFloat(e.target.value) }))
-                    }
-                  />
+                  {controls.wireDiameter}
                 </div>
               </div>
 
@@ -698,16 +726,7 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
                   <span>Realism &amp; Overlays</span>
                   <Activity size={13} />
                 </div>
-                <label className="toggle-line">
-                  <span>Real Lab Mode (Zero error, creep &amp; snap)</span>
-                  <input
-                    type="checkbox"
-                    checked={config.realLabMode}
-                    onChange={(e) =>
-                      setConfig((p) => ({ ...p, realLabMode: e.target.checked }))
-                    }
-                  />
-                </label>
+                {controls.realLabMode}
                 <label className="toggle-line">
                   <span>Show Force &amp; Extension Vectors</span>
                   <input
@@ -746,16 +765,14 @@ function SearleLab({ onSwitchExperiment }: { onSwitchExperiment: (id: Experiment
       )}
 
       {showTheory && <TheoryModal onClose={() => setShowTheory(false)} />}
-    </div>
+    </LabDesk>
   );
 }
 
-export default function App({ startAt }: { startAt: ExperimentId }) {
-  const [exp, choose] = useState(startAt);
-  const setExp = (id: ExperimentId) => {
-    choose(id);
-    window.history.replaceState(null, '', '/lab?experiment=' + id);
-  };
+export default function App({ startAt: exp, setExp }: {
+  startAt: ExperimentId;
+  setExp: (id: ExperimentId) => void;
+}) {
   if (exp === 'solids') {
     return <SolidsLab onSwitchExperiment={setExp} />;
   }

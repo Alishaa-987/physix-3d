@@ -1,3 +1,6 @@
+import { jetNote } from '../learning/results';
+import { LabDesk } from '../learning/LabDesk';
+import { Parameter, LiveNote } from '../learning/Controls';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -5,8 +8,6 @@ import {
   ChevronDown,
   ChevronUp,
   Lightbulb,
-  Pause,
-  Play,
   RotateCcw,
   SlidersHorizontal,
   Tag,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import {
   type TorricelliConfig,
-  computeTorricelli,
+  computeTorricelli, TORRICELLI_G,
 } from '../physics/torricelliPhysics';
 import {
   type TorricelliCameraPreset,
@@ -38,8 +39,8 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
   const ctrlRef = useRef<TorricelliSceneController | null>(null);
 
   const [config, setConfig] = useState<TorricelliConfig>(DEFAULT_CONFIG);
-  const [playing, setPlaying] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
+
+  const [showLabels, setShowLabels] = useState(false);
   const [showVectors, setShowVectors] = useState(true);
   const [showSymmetricArc, setShowSymmetricArc] = useState(false);
   const [activeCam, setActiveCam] = useState<TorricelliCameraPreset>('textbook');
@@ -56,7 +57,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
     const ctrl = new TorricelliSceneController(
       el,
       config,
-      { playing, showLabels, showVectors, showSymmetricArc },
+      { playing: true, showLabels, showVectors, showSymmetricArc },
       setLabels,
     );
     ctrlRef.current = ctrl;
@@ -68,8 +69,8 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
   }, []);
 
   useEffect(() => {
-    ctrlRef.current?.update(config, { playing, showLabels, showVectors, showSymmetricArc });
-  }, [config, playing, showLabels, showVectors, showSymmetricArc]);
+    ctrlRef.current?.update(config, { playing: true, showLabels, showVectors, showSymmetricArc });
+  }, [config, showLabels, showVectors, showSymmetricArc]);
 
   const handleCam = (id: TorricelliCameraPreset) => {
     setActiveCam(id);
@@ -98,8 +99,44 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
   ];
   const activePrompt = prompts[promptIdx % prompts.length];
 
+  const controls = {
+    density: <div>
+      <Parameter name="Liquid density" unit="kg/m&#179;" min={650} max={1500} step={10}
+        value={config.fluidDensityKgM3} onChange={fluidDensityKgM3 => setConfig(p => ({...p, fluidDensityKgM3}))} />
+      <small>Pressure above air pressure at the opening &middot; {(config.fluidDensityKgM3 * TORRICELLI_G * res.depthHM / 1000).toFixed(2)} kPa</small>
+    </div>,
+    waterLevel: <Parameter name="Water level" unit="m"
+      min={1.4}
+      max={3.5}
+      step={0.05}
+      value={config.h1M}
+      onChange={value => {
+        const nextH1 = value;
+        setConfig((p) => ({
+          ...p,
+          h1M: nextH1,
+          h2M: Math.min(p.h2M, nextH1 - 0.25),
+        }));
+      }}
+    />,
+    openingHeight: <Parameter name="Opening height" unit="m"
+      min={0.25}
+      max={Math.max(0.3, config.h1M - 0.25)}
+      step={0.05}
+      value={config.h2M}
+      onChange={value => setConfig((p) => ({ ...p, h2M: value }))}
+    />,
+  };
+
   return (
-    <div className="app-shell">
+    <LabDesk id="torricelli" host={mountRef} controller={ctrlRef}
+      controls={controls}
+      restoreSetup={() => { setConfig(config); }}
+      onTry={(values, keepView) => {
+        setConfig({ ...DEFAULT_CONFIG, ...values });
+        if (!keepView) handleCam('textbook');
+        setMobileOpen(true);
+      }}>
       <div className="viewport" ref={mountRef}>
         <div className="top-bar">
           <div className="brand-card">
@@ -114,15 +151,6 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
 
           <div className="top-actions">
             <ExperimentSwitcher active="torricelli" onChange={onSwitchExperiment} />
-            <button
-              type="button"
-              className={`icon-pill ${playing ? 'active' : ''}`}
-              onClick={() => setPlaying((p) => !p)}
-              title={playing ? 'Pause jet' : 'Play jet'}
-            >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-              <span className="hide-sm">{playing ? 'Pause' : 'Play'}</span>
-            </button>
             <button
               type="button"
               className={`icon-pill ${showLabels ? 'active' : ''}`}
@@ -150,7 +178,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
             .filter((l) => l.visible)
             .map((l) => (
               <div
-                key={l.id}
+                key={l.id} data-part={l.id}
                 className={`book-label ${l.tone ?? 'default'}`}
                 style={{ left: `${l.x}px`, top: `${l.y}px` }}
               >
@@ -208,25 +236,29 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
         </button>
 
         <div className="panel-body">
+          <LiveNote text={jetNote(res)} />
           {/* Predict → Test → Verify */}
-          <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
-            <div className="predict-head">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
-                {activePrompt.done ? 'Verified!' : activePrompt.title}
-              </span>
-              <button
-                type="button"
-                className="predict-step-btn"
-                onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
-              >
-                Next →
-              </button>
+          <details className="practice-hint">
+            <summary>Guided prompt</summary>
+            <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
+              <div className="predict-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
+                  {activePrompt.done ? 'Verified!' : activePrompt.title}
+                </span>
+                <button
+                  type="button"
+                  className="predict-step-btn"
+                  onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
+                >
+                  Next →
+                </button>
+              </div>
+              <p className="predict-text">
+                {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
+              </p>
             </div>
-            <p className="predict-text">
-              {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
-            </p>
-          </div>
+          </details>
 
           <div className="card">
             <div className="card-title">
@@ -281,40 +313,12 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
             </div>
 
             <div className="field">
-              <div className="field-head">
-                <span style={{ color: '#7c3512' }}>Top Water Level (h₁)</span>
-                <span className="mono">{config.h1M.toFixed(2)} m</span>
-              </div>
-              <input
-                type="range"
-                min={1.4}
-                max={3.5}
-                step={0.05}
-                value={config.h1M}
-                onChange={(e) => {
-                  const nextH1 = parseFloat(e.target.value);
-                  setConfig((p) => ({
-                    ...p,
-                    h1M: nextH1,
-                    h2M: Math.min(p.h2M, nextH1 - 0.25),
-                  }));
-                }}
-              />
+              {controls.waterLevel}
             </div>
 
             <div className="field">
-              <div className="field-head">
-                <span style={{ color: '#5B1A03' }}>Orifice Height (h₂)</span>
-                <span className="mono">{config.h2M.toFixed(2)} m</span>
-              </div>
-              <input
-                type="range"
-                min={0.25}
-                max={Math.max(0.3, config.h1M - 0.25)}
-                step={0.05}
-                value={config.h2M}
-                onChange={(e) => setConfig((p) => ({ ...p, h2M: parseFloat(e.target.value) }))}
-              />
+              {controls.openingHeight}
+              {controls.density}
             </div>
           </div>
 
@@ -367,6 +371,6 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
           </div>
         </div>
       )}
-    </div>
+    </LabDesk>
   );
 };

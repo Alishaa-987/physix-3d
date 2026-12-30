@@ -1,3 +1,6 @@
+import { sampleNote } from '../learning/results';
+import { LabDesk } from '../learning/LabDesk';
+import { Parameter, LiveNote } from '../learning/Controls';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -37,7 +40,7 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
   const ctrlRef = useRef<SolidsSceneController | null>(null);
 
   const [config, setConfig] = useState<SolidsConfig>(DEFAULT_CONFIG);
-  const [showLabels, setShowLabels] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
   const [showBonds, setShowBonds] = useState(true);
   const [showUnitCell, setShowUnitCell] = useState(true);
   const [activeCam, setActiveCam] = useState<SolidsCameraPreset>('textbook');
@@ -120,8 +123,37 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${sx(pt.heatQ).toFixed(1)} ${sy(pt.tempC).toFixed(1)}`)
     .join(' ');
 
+  const controls = {
+    materials: <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 8 }}>
+      {(Object.keys(SOLID_CLASSES) as SolidClassId[]).map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`mat-pill ${config.solidClass === id ? 'active' : ''}`}
+          onClick={() => setConfig((p) => ({ ...p, solidClass: id, temperatureC: 25 }))}
+        >
+          {SOLID_CLASSES[id].shortName}
+        </button>
+      ))}
+    </div>,
+    temperature: <Parameter integer name="Temperature" unit="°C"
+      min={25}
+      max={1050}
+      step={5}
+      value={config.temperatureC}
+      onChange={value => setConfig((p) => ({ ...p, temperatureC: value }))}
+    />,
+  };
+
   return (
-    <div className="app-shell">
+    <LabDesk id="solids" host={mountRef} controller={ctrlRef} solid={config.solidClass}
+      controls={controls}
+      restoreSetup={() => { setConfig(config); }}
+      onTry={(values, keepView) => {
+        setConfig({ ...DEFAULT_CONFIG, ...values });
+        if (!keepView) handleCam('textbook');
+        setMobileOpen(true);
+      }}>
       <div className="viewport" ref={mountRef}>
         <div className="top-bar">
           <div className="brand-card">
@@ -163,7 +195,7 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
             .filter((l) => l.visible)
             .map((l) => (
               <div
-                key={l.id}
+                key={l.id} data-part={l.id}
                 className={`book-label ${l.tone ?? 'default'}`}
                 style={{ left: `${l.x}px`, top: `${l.y}px` }}
               >
@@ -221,25 +253,29 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
         </button>
 
         <div className="panel-body">
+          <LiveNote text={sampleNote(res, config.temperatureC)} />
           {/* Predict → Test → Verify */}
-          <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
-            <div className="predict-head">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
-                {activePrompt.done ? 'Verified!' : activePrompt.title}
-              </span>
-              <button
-                type="button"
-                className="predict-step-btn"
-                onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
-              >
-                Next →
-              </button>
+          <details className="practice-hint">
+            <summary>Guided prompt</summary>
+            <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
+              <div className="predict-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
+                  {activePrompt.done ? 'Verified!' : activePrompt.title}
+                </span>
+                <button
+                  type="button"
+                  className="predict-step-btn"
+                  onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
+                >
+                  Next →
+                </button>
+              </div>
+              <p className="predict-text">
+                {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
+              </p>
             </div>
-            <p className="predict-text">
-              {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
-            </p>
-          </div>
+          </details>
 
           {/* Class Selector */}
           <div className="card">
@@ -264,18 +300,7 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
                 <RotateCcw size={10} /> Reset
               </button>
             </div>
-            <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 8 }}>
-              {(Object.keys(SOLID_CLASSES) as SolidClassId[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`mat-pill ${config.solidClass === id ? 'active' : ''}`}
-                  onClick={() => setConfig((p) => ({ ...p, solidClass: id, temperatureC: 25 }))}
-                >
-                  {SOLID_CLASSES[id].shortName}
-                </button>
-              ))}
-            </div>
+            {controls.materials}
             <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
               <div><strong>Order:</strong> {res.spec.orderLabel}</div>
               <div><strong>Isotropy:</strong> {res.spec.isotropy}</div>
@@ -291,18 +316,7 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
               <span className={phaseBadge}>{res.phase}</span>
             </div>
             <div className="field">
-              <div className="field-head">
-                <span style={{ color: '#9e1c1c' }}>Temperature (T)</span>
-                <span className="mono">{config.temperatureC} °C</span>
-              </div>
-              <input
-                type="range"
-                min={25}
-                max={1050}
-                step={5}
-                value={config.temperatureC}
-                onChange={(e) => setConfig((p) => ({ ...p, temperatureC: parseInt(e.target.value, 10) }))}
-              />
+              {controls.temperature}
             </div>
 
             {/* Textbook Heating Curve SVG */}
@@ -405,6 +419,6 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
           </div>
         </div>
       )}
-    </div>
+    </LabDesk>
   );
 };

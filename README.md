@@ -13,6 +13,21 @@ The project contains six demonstrations:
 
 The fluid and solids demonstrations include in-app explanations or derivations, and several include guided prediction prompts. These are interactive teaching models; they are not substitutes for taking measurements in a physical laboratory.
 
+## Learning modes
+
+Choose an experiment to see a short illustrated explanation in English and Roman Urdu. Start experiment opens Explore and starts a required eight-question challenge. Students can use any mode while answering it. Returning students with missed concepts get a focused retest.
+
+- **Explore** lets you type a value or drag a slider. The units and results update with the model. Listen reads the current result using the browser's English speech synthesis. Changing the result stops the old explanation.
+- **Inspect** lets you tap a part or choose it from a list. One label follows the selected part. The panel opens in English and offers a Roman Urdu switch, with formulas available under Textbook note. Change the sample in Explore to inspect another solid.
+- **Walkthrough** has six scenes. Switch the voice between English and Urdu, pause, reset, seek, mute or turn on captions. Both the English and Roman Urdu explanations stay visible when paused. Try these settings applies the displayed setup to Explore.
+- **Challenge** runs the live 3D apparatus. Students compare setups or change the parameters themselves, then submit all their answers together. The final review shows the score, each answer and its explanation. Each correct answer is worth 10 points.
+
+Open the optional Mistake Book in Notebook to see missed concepts and practise them on the next visit. Progress and mistakes stay in the browser's local storage. Reloading resumes an unfinished experiment. This is an in-app learning rule. It does not prevent closing the browser, and clearing site data removes progress.
+
+Each experiment has two synchronized MP4s, a preview image and English and Roman Urdu WebVTT files in `public/walkthroughs`. The English recordings use Windows speech synthesis. The Urdu recordings use the [Fasih Urdu voice](https://huggingface.co/IhorShevchuk/piper-voice-ur-fasih) with Piper. Keep the chapter start times and lab presets in `src/learning/chapters.json` in sync with the films. Playback does not require any voice software on the student's device.
+
+The original explanations and examples in `src/learning/parts.ts` follow [Physics 11, Chapter 5, Solids and Fluid Dynamics](https://bisegujranwalaresult.pk/wp-content/uploads/textbooks/class-11-physics.pdf#page=105). The notes also explain features specific to these models, such as the digital balance.
+
 ## Run the web app
 
 ### Requirements

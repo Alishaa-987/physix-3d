@@ -1,3 +1,6 @@
+import { throatNote } from '../learning/results';
+import { LabDesk } from '../learning/LabDesk';
+import { Parameter, LiveNote } from '../learning/Controls';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -5,8 +8,6 @@ import {
   ChevronDown,
   ChevronUp,
   Lightbulb,
-  Pause,
-  Play,
   RotateCcw,
   SlidersHorizontal,
   Tag,
@@ -42,8 +43,8 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
   const ctrlRef = useRef<VenturiSceneController | null>(null);
 
   const [config, setConfig] = useState<VenturiConfig>(DEFAULT_CONFIG);
-  const [playing, setPlaying] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
+
+  const [showLabels, setShowLabels] = useState(false);
   const [showVectors, setShowVectors] = useState(true);
   const [activeCam, setActiveCam] = useState<VenturiCameraPreset>('textbook');
   const [mobileOpen, setMobileOpen] = useState(true);
@@ -59,7 +60,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
     const ctrl = new VenturiSceneController(
       el,
       config,
-      { playing, showLabels, showVectors },
+      { playing: true, showLabels, showVectors },
       setLabels,
     );
     ctrlRef.current = ctrl;
@@ -71,8 +72,8 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
   }, []);
 
   useEffect(() => {
-    ctrlRef.current?.update(config, { playing, showLabels, showVectors });
-  }, [config, playing, showLabels, showVectors]);
+    ctrlRef.current?.update(config, { playing: true, showLabels, showVectors });
+  }, [config, showLabels, showVectors]);
 
   const handleCam = (id: VenturiCameraPreset) => {
     setActiveCam(id);
@@ -101,8 +102,53 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
   ];
   const activePrompt = prompts[promptIdx % prompts.length];
 
+  const controls = {
+    inletSpeed: <Parameter name="Inlet speed" unit="m/s"
+      min={0.4}
+      max={3.2}
+      step={0.1}
+      value={config.v1Ms}
+      onChange={value => setConfig((p) => ({ ...p, v1Ms: value }))}
+    />,
+    inletRadius: <Parameter name="Inlet radius" unit="cm" min={4.6} max={6} step={0.1} value={config.r1Cm}
+      onChange={value => setConfig(p => ({ ...p, r1Cm: value }))} />,
+    throatRadius: <Parameter name="Throat radius" unit="cm"
+      min={1.8}
+      max={4.3}
+      step={0.1}
+      value={config.r2Cm}
+      onChange={value => setConfig((p) => ({ ...p, r2Cm: value }))}
+    />,
+    inletPressure: <Parameter name="Inlet pressure" unit="kPa"
+      min={50}
+      max={170}
+      step={5}
+      value={config.p1KPa}
+      onChange={value => setConfig((p) => ({ ...p, p1KPa: value }))}
+    />,
+    materials: <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 6 }}>
+      {(Object.keys(VENTURI_FLUIDS) as VenturiFluidId[]).map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`mat-pill ${config.fluidId === id ? 'active' : ''}`}
+          onClick={() => setConfig((p) => ({ ...p, fluidId: id }))}
+        >
+          {VENTURI_FLUIDS[id].name}
+        </button>
+      ))}
+    </div>,
+  };
+
   return (
-    <div className="app-shell">
+    <LabDesk id="venturi" host={mountRef} controller={ctrlRef}
+      controls={controls}
+      restoreSetup={() => { setConfig(config); }}
+      onTry={(values, keepView) => {
+        setConfig({ ...DEFAULT_CONFIG, ...values });
+        if (!keepView) handleCam('textbook');
+        setMobileOpen(true);
+      }}>
       <div className="viewport" ref={mountRef}>
         <div className="top-bar">
           <div className="brand-card">
@@ -118,15 +164,6 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
 
           <div className="top-actions">
             <ExperimentSwitcher active="venturi" onChange={onSwitchExperiment} />
-            <button
-              type="button"
-              className={`icon-pill ${playing ? 'active' : ''}`}
-              onClick={() => setPlaying((p) => !p)}
-              title={playing ? 'Pause flow' : 'Play flow'}
-            >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-              <span className="hide-sm">{playing ? 'Pause' : 'Play'}</span>
-            </button>
             <button
               type="button"
               className={`icon-pill ${showLabels ? 'active' : ''}`}
@@ -162,7 +199,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             .filter((l) => l.visible)
             .map((l) => (
               <div
-                key={l.id}
+                key={l.id} data-part={l.id}
                 className={`book-label ${l.tone ?? 'default'}`}
                 style={{ left: `${l.x}px`, top: `${l.y}px` }}
               >
@@ -219,25 +256,29 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
         </button>
 
         <div className="panel-body">
+          <LiveNote text={throatNote(res)} />
           {/* Predict → Test → Verify */}
-          <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
-            <div className="predict-head">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
-                {activePrompt.done ? 'Verified!' : activePrompt.title}
-              </span>
-              <button
-                type="button"
-                className="predict-step-btn"
-                onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
-              >
-                Next →
-              </button>
+          <details className="practice-hint">
+            <summary>Guided prompt</summary>
+            <div className={`predict-card ${activePrompt.done ? 'verified' : ''}`}>
+              <div className="predict-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  {activePrompt.done ? <CheckCircle2 size={13} /> : <Lightbulb size={13} />}
+                  {activePrompt.done ? 'Verified!' : activePrompt.title}
+                </span>
+                <button
+                  type="button"
+                  className="predict-step-btn"
+                  onClick={() => setPromptIdx((i) => (i + 1) % prompts.length)}
+                >
+                  Next →
+                </button>
+              </div>
+              <p className="predict-text">
+                {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
+              </p>
             </div>
-            <p className="predict-text">
-              {activePrompt.done ? activePrompt.verifiedText : activePrompt.prompt}
-            </p>
-          </div>
+          </details>
 
           <div className="card">
             <div className="card-title">
@@ -292,62 +333,19 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             </div>
 
             <div className="field">
-              <div className="field-head">
-                <span style={{ color: '#5B1A03' }}>Fluid Speed (v₁)</span>
-                <span className="mono">{config.v1Ms.toFixed(2)} m/s</span>
-              </div>
-              <input
-                type="range"
-                min={0.4}
-                max={3.2}
-                step={0.1}
-                value={config.v1Ms}
-                onChange={(e) => setConfig((p) => ({ ...p, v1Ms: parseFloat(e.target.value) }))}
-              />
+              {controls.inletSpeed}
             </div>
 
             <div className="field">
-              <div className="field-head">
-                <span style={{ color: '#9e1c1c' }}>Throat Radius (r₂)</span>
-                <span className="mono">{config.r2Cm.toFixed(1)} cm</span>
-              </div>
-              <input
-                type="range"
-                min={1.8}
-                max={4.3}
-                step={0.1}
-                value={config.r2Cm}
-                onChange={(e) => setConfig((p) => ({ ...p, r2Cm: parseFloat(e.target.value) }))}
-              />
+              {controls.inletRadius}
+              {controls.throatRadius}
             </div>
 
             <div className="field">
-              <div className="field-head">
-                <span>Inlet Pressure (P₁)</span>
-                <span className="mono">{config.p1KPa.toFixed(0)} kPa</span>
-              </div>
-              <input
-                type="range"
-                min={50}
-                max={170}
-                step={5}
-                value={config.p1KPa}
-                onChange={(e) => setConfig((p) => ({ ...p, p1KPa: parseFloat(e.target.value) }))}
-              />
+              {controls.inletPressure}
             </div>
 
-            <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 6 }}>
-              {(Object.keys(VENTURI_FLUIDS) as VenturiFluidId[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`mat-pill ${config.fluidId === id ? 'active' : ''}`}
-                  onClick={() => setConfig((p) => ({ ...p, fluidId: id }))}
-                >
-                  {VENTURI_FLUIDS[id].name}
-                </button>
-              ))}
-            </div>
+            {controls.materials}
           </div>
 
           <div className="card">
@@ -392,6 +390,6 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
           </div>
         </div>
       )}
-    </div>
+    </LabDesk>
   );
 };
