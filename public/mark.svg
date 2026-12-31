@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
-  <path d="M29 5Q52 1 55 26T34 55Q9 57 5 33T29 5" fill="#FFC15C"/>
-  <g fill="none" stroke="#5B1A03" stroke-linecap="round" stroke-width="2.35">
+  <path d="M29 5Q52 1 55 26T34 55Q9 57 5 33T29 5" fill="#cfd8dc"/>
+  <g fill="none" stroke="#37474f" stroke-linecap="round" stroke-width="2.35">
     <path id="orbit" d="M3 30C3 17 57 17 57 30S3 43 3 30Z"/>
     <use href="#orbit" transform="rotate(60 30 30)"/>
     <use href="#orbit" transform="rotate(-60 30 30)"/>
   </g>
-  <circle cx="30" cy="30" r="5" fill="#EE7022" stroke="#5B1A03" stroke-width="1.6"/>
-  <circle cx="43" cy="8" r="3.3" fill="#5B1A03"/>
+  <circle cx="30" cy="30" r="5" fill="#90a4ae" stroke="#37474f" stroke-width="1.6"/>
+  <circle cx="43" cy="8" r="3.3" fill="#37474f"/>
 </svg>

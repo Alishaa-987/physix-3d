@@ -1,13 +1,13 @@
 import { useState } from 'react';
+import { environment } from '../config/environment';
+import { readStorage, writeStorage } from '../lib/storage/safeStorage';
 
-const notesKey = 'physix.journal';
+const notesKey = `${environment.storagePrefix}.journal-notes.v1`;
 function restoreNotes(): Record<string,string> {
-  try {
-    const data = JSON.parse(localStorage.getItem(notesKey) || '{}');
-    if (data && typeof data === 'object') {
-      return Object.fromEntries(Object.entries(data).filter(([,v]) => typeof v === 'string')) as Record<string,string>;
-    }
-  } catch { /* The notebook can also run without browser storage. */ }
+  const data = readStorage<unknown>(notesKey, {});
+  if (data && typeof data === 'object') {
+    return Object.fromEntries(Object.entries(data).filter(([,v]) => typeof v === 'string')) as Record<string,string>;
+  }
   return {};
 }
 
@@ -17,10 +17,7 @@ export function useLabNote(slug:string) {
   function revise(text:string) {
     const copy = {...pages, [slug]:text};
     savePages(copy);
-    try {
-      localStorage.setItem(notesKey, JSON.stringify(copy));
-      setLocal(true);
-    } catch { setLocal(false); }
+    setLocal(writeStorage(notesKey, copy));
   }
   return {value:pages[slug] ?? '', revise, local};
 }

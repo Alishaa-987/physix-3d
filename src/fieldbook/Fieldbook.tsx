@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { lessonFor, type Lesson } from './lessons';
 import { Home, Index, type ShelfProps } from './Shelf';
 import { Notebook, Practice, Theory } from './Study';
@@ -8,6 +8,9 @@ import { BeforeLab } from '../learning/BeforeLab';
 import { leaveLab, pending, useJournal } from '../learning/journal';
 import { LabMode, type Mode } from '../learning/mode';
 import type { ExperimentId } from '../components/ExperimentSwitcher';
+import { TextbookReader } from '../components/textbook/TextbookReader';
+import { bookChapters } from './bookChapters';
+import { Prototype } from '../prototype/Prototype';
 
 const Simulation = lazy(() => import('../App'));
 const FallbackQuiz = lazy(() => import('../learning/Challenge').then(m => ({ default: m.Challenge })));
@@ -15,31 +18,47 @@ const pages = [
   ['/', 'Home'],
   ['/experiments', 'Experiments'],
   ['/theory', 'Theory'],
-  ['/practice', 'Practice'],
-  ['/notebook', 'Notebook'],
+  ['/textbook', 'Textbook'],
 ] as const;
 
 function Brand() {
   return <a className="signature" href="/" aria-label="Physix 3D home">
-    <img src="/mark.svg" width="46" height="46" alt="" />
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 42 42" focusable="false">
+        <circle cx="21" cy="21" r="3.5" fill="currentColor" />
+        <ellipse cx="21" cy="21" rx="17" ry="7.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <ellipse cx="21" cy="21" rx="17" ry="7.5" fill="none" stroke="currentColor" strokeWidth="1.7" transform="rotate(60 21 21)" />
+        <ellipse cx="21" cy="21" rx="17" ry="7.5" fill="none" stroke="currentColor" strokeWidth="1.7" transform="rotate(-60 21 21)" />
+      </svg>
+    </span>
     Physix<sup>3D</sup>
   </a>;
 }
 
 function Masthead({path}: {path: string}) {
   const [open, toggle] = useState(false);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     function dismiss(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         toggle(false);
+        setChaptersOpen(false);
         menu.current?.focus();
       }
     }
     const outside = (e: PointerEvent) => {
-      if (!(e.target as Element).closest('.masthead')) toggle(false);
+      if (!(e.target as Element).closest('.masthead')) { toggle(false); setChaptersOpen(false); }
     };
     window.addEventListener('keydown', dismiss);
     window.addEventListener('pointerdown', outside);
@@ -49,9 +68,9 @@ function Masthead({path}: {path: string}) {
     };
   }, [open]);
 
-  return <header className="masthead">
+  return <header className={`masthead${scrolled ? ' is-scrolled' : ''}`}>
     <div className="margin mast-row" onClick={e => {
-      if ((e.target as Element).closest('a')) toggle(false);
+      if ((e.target as Element).closest('a')) { toggle(false); setChaptersOpen(false); }
     }}>
       <Brand />
       <nav aria-label="Main pages" id="chapters" data-open={open}>
@@ -61,6 +80,19 @@ function Masthead({path}: {path: string}) {
             <path d="M2 6Q39 -1 82 4C52 4 23 8 9 8Q58 3 81 7" />
           </svg>
         </a>)}
+        <div className="chapter-menu-wrap">
+          <button type="button" className="chapter-menu-trigger" aria-expanded={chaptersOpen} aria-controls="chapter-popover"
+            onClick={() => setChaptersOpen(value => !value)}>Chapters <ChevronDown size={15}/></button>
+          {chaptersOpen && <div className="chapter-popover" id="chapter-popover" role="menu" aria-label="Textbook chapters">
+            <div className="chapter-popover-head"><span>Punjab Board Physics</span><small>12 chapters</small></div>
+            <div className="chapter-popover-grid">
+              {bookChapters.map(chapter => <a key={chapter.number} role="menuitem" href={`/textbook?page=${chapter.page}`}>
+                <b>{String(chapter.number).padStart(2, '0')}</b><span>{chapter.title}</span><small>p. {chapter.page}</small>
+              </a>)}
+            </div>
+            <div className="chapter-popover-foot"><span>Read a chapter, then open its model.</span><a href="/experiments">Go to 3D models <ArrowUpRight size={14}/></a></div>
+          </div>}
+        </div>
       </nav>
       {path === '/lab'
         ? <a className="press honey" href="/experiments">Exit lab <X size={17} /></a>
@@ -72,17 +104,18 @@ function Masthead({path}: {path: string}) {
 }
 
 function Colophon() {
-  return <footer className="colophon">
-    <div className="margin endlinks">
-      <Brand/>
-      <nav aria-label="Footer">{pages.slice(1).map(([to, label]) => <a key={to} href={to}>{label}</a>)}</nav>
-      <button className="return-top" onClick={() => {
-        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        document.querySelector<HTMLElement>('.masthead .signature')?.focus({preventScroll: true});
-      }}>Back to top <ArrowUp size={16}/></button>
+  return <footer className="footer-studio">
+    <div className="footer-studio-field" aria-hidden="true"><span/><span/><span/><i/><i/></div>
+    <div className="margin footer-studio-lede">
+      <div><span className="smalltype">PHYSIX 3D / FIELD NOTE 00</span><h2>Keep asking<br/><em>why.</em></h2></div>
+      <a className="press footer-cta" href="/experiments">Enter the lab <ArrowUpRight size={18}/></a>
     </div>
-    <img className="landscape" src="/plates/observatory.webp" loading="lazy" alt="A line and wash drawing of the observatory at sunset" width="2172" height="724" />
-    <div className="imprint"><div className="margin">Physix 3D <span>Class 11 Physics · Punjab Board</span></div></div>
+    <div className="margin footer-studio-grid">
+      <div className="footer-studio-brand"><Brand/><p>A living Class 11 physics book: read the idea, move the apparatus, explain the result.</p></div>
+      <nav aria-label="Footer navigation"><span className="footer-label">Explore</span>{pages.slice(1).map(([to, label]) => <a key={to} href={to}>{label}<ArrowUpRight size={14}/></a>)}</nav>
+      <div className="footer-studio-note"><span className="footer-label">A quiet reminder</span><strong>Observe → disturb → explain.</strong><button className="return-top" onClick={() => { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); document.querySelector<HTMLElement>('.masthead .signature')?.focus({preventScroll: true}); }}>Back to top <ArrowUp size={15}/></button></div>
+    </div>
+    <div className="footer-studio-bottom"><div className="margin"><span>Punjab Board Physics / Class 11</span><span>Built for curious minds</span></div></div>
   </footer>;
 }
 
@@ -107,25 +140,25 @@ function loadShelf() {
 }
 
 export function Fieldbook() {
-  const {run, saved} = useJournal();
+  const {run, session, saved} = useJournal();
   const [url, setUrl] = useState(() => {
     const active = pending();
     return active ? new URL('/lab?experiment=' + active.topic, location.href) : new URL(location.href);
   });
-  const [mode, changeMode] = useState<Mode>(() => run ? 'challenge' : 'explore');
-  const [blocked, block] = useState(false);
+  const [mode, changeMode] = useState<Mode>(() => pending() ? 'challenge' : 'explore');
+  const blocked = Boolean(run && (!run.submitted || !run.reflection.trim()));
   function setMode(next: Mode) {
+    if (blocked && next !== 'challenge') return;
     changeMode(next);
-    block(false);
   }
   function finishFirst() {
-    block(true);
     changeMode('challenge');
   }
   const [bookmarks, mark] = useState(loadShelf);
   const [storageWarning, warn] = useState(false);
   const path = url.pathname.replace(/\/$/, '') || '/';
   const lab = path === '/lab';
+  const isPrototype = path === '/prototype';
   const topic = lessonFor(url.searchParams.get(lab ? 'experiment' : 'topic'));
   const region = useRef<HTMLElement>(null);
   const firstLoad = useRef(location.href);
@@ -191,10 +224,12 @@ export function Fieldbook() {
   switch (path) {
     case '/experiments': view = <Index {...shelf}/>; break;
     case '/theory': view = <Theory topic={topic} />; break;
+    case '/textbook': view = <TextbookReader startPage={Number(url.searchParams.get('page')) || 1} />; break;
     case '/practice': view = <Practice/>; break;
     case '/notebook': view = <Notebook {...shelf} topic={topic}/>; break;
+    case '/prototype': view = <Prototype/>; break;
     case '/lab':
-      if (!run || run.topic !== topic.slug) {
+      if (!session || session !== topic.slug) {
         view = <BeforeLab topic={topic} begin={() => {
           setMode('explore');
           window.scrollTo(0, 0);
@@ -210,15 +245,16 @@ export function Fieldbook() {
     default: view = <Home {...shelf}/>;
   }
 
-  return <div className={lab ? 'fieldbook workroom' : 'fieldbook'} onClick={follow}>
+  const shellClass = lab ? 'fieldbook workroom' : isPrototype ? 'fieldbook prototype-shell' : path === '/' ? 'fieldbook home-shell' : 'fieldbook';
+  return <div className={shellClass} onClick={follow}>
     <a className="skip" href="#reading">Skip to content</a>
-    <Masthead path={path}/>
+    {!isPrototype && <Masthead path={path}/>}
     {!saved && <div className="save-warning" role="status">Browser storage is unavailable. Keep this page open to retain your progress.</div>}
     {storageWarning && <div className="save-warning" role="status">Storage is blocked. Bookmarks will last until this page reloads.</div>}
     <main id="reading" tabIndex={-1} ref={region}>
       <div key={path} className="page-face">{view}</div>
-      {lab ? <Shards/> : <div key={'wash' + path} className="page-edge" aria-hidden="true"/>}
+      {lab ? <Shards/> : null}
     </main>
-    {!lab && <Colophon />}
+    {!lab && !isPrototype && <Colophon />}
   </div>;
 }

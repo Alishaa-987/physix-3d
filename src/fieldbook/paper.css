@@ -1,13 +1,13 @@
 :root {
-  --sheet: #FFF4D2;
-  --gold: #FFC15C;
-  --flame: #EE7022;
-  --umber: #5B1A03;
-  --hairline: rgb(91 26 3 / .29);
-  --soft-ink: rgb(91 26 3 / .82);
-  --tint: rgb(255 193 92 / .17);
-  --body: 'Source Serif 4 Variable', Georgia, serif;
-  --display-face: 'EB Garamond Variable', 'Palatino Linotype', Georgia, serif;
+  --sheet: #f4f1ec;
+  --gold: #cfd8dc;
+  --flame: #90a4ae;
+  --umber: #37474f;
+  --hairline: rgb(55 71 79 / .25);
+  --soft-ink: rgb(55 71 79 / .78);
+  --tint: rgb(207 216 220 / .45);
+  --body: 'Segoe UI Variable', 'Avenir Next', Inter, system-ui, sans-serif;
+  --display-face: var(--font-sans);
   --gutter: clamp(24px, 6vw, 108px);
   --header-height: clamp(76px, 6.25vw, 96px);
   --curve: cubic-bezier(.2,.7,.23,1);
@@ -22,7 +22,10 @@ html, body, #root {
 }
 html { overflow-x: clip; }
 ::selection { color: var(--umber); background: var(--gold); }
-.fieldbook { font-size: 17px; min-height: 100dvh; isolation: isolate; background: var(--sheet); }
+.fieldbook { font-size: 17px; min-height: 100dvh; isolation: isolate; background: var(--sheet); font-family: var(--body); }
+.fieldbook .page-face { animation: page-clip-reveal .72s cubic-bezier(.18,.82,.2,1) both; }
+@keyframes page-clip-reveal { from { clip-path: inset(0 100% 0 0); opacity: .65; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@media(prefers-reduced-motion: reduce) { .fieldbook .page-face { animation: none; } }
 .fieldbook::after {
   content: ''; position: fixed; z-index: 100; inset: 0; pointer-events: none;
   opacity: .115; mix-blend-mode: multiply;
@@ -57,12 +60,18 @@ html { overflow-x: clip; }
 }
 .signature img { margin-right: 10px; width: 1.22em; height: 1.22em; transition: transform .55s var(--curve); }
 .signature:hover img { transform: rotate(60deg); }
+.signature .brand-mark { display: grid; place-items: center; width: 1.22em; height: 1.22em; margin-right: 10px; color: var(--flame); transition: transform .55s var(--curve), color .25s ease; }
+.signature .brand-mark svg { width: 100%; height: 100%; overflow: visible; }
+.signature:hover .brand-mark { color: var(--umber); transform: rotate(28deg); }
 .signature sup { color: var(--flame); font: italic 560 .57em/1 var(--display-face); margin: -.51em 0 0 .15em; letter-spacing: -.045em; }
 .masthead nav, .endlinks nav { display: flex; align-items: center; gap: clamp(22px,2.68vw,52px); }
-.masthead nav a, .endlinks nav a { font: 510 clamp(18px,1.45vw,23px)/1 var(--display-face); display: inline-flex; align-items: center; min-height: 44px; position: relative; }
-.masthead nav a svg { position: absolute; left: -5%; bottom: 3px; width: 110%; height: 7px; stroke: var(--flame); stroke-width: 1.6; fill: none; stroke-linecap: round; clip-path: inset(0 100% 0 0); transition: clip-path .3s var(--curve); }
-.masthead nav a:is(:hover,[aria-current]) svg { clip-path: inset(0); }
-.masthead nav a[aria-current] { font-weight: 680; }
+.masthead nav { gap: 6px; padding: 5px; border: 1px solid rgb(55 71 79 / .22); border-radius: 999px; background: rgb(207 216 220 / .55); }
+.masthead nav a, .endlinks nav a { display: inline-flex; align-items: center; min-height: 44px; position: relative; }
+.masthead nav a { min-height: 36px; padding: 0 13px; border-radius: 999px; font: 650 14px/1 var(--font-sans); letter-spacing: -.01em; transition: color .2s, background-color .2s, transform .2s; }
+.masthead nav a svg { display: none; }
+.masthead nav a:is(:hover,[aria-current]), .chapter-menu-trigger[aria-expanded=true] { color: var(--sheet); background: var(--umber); }
+.masthead nav a:hover { transform: translateY(-1px); }
+.masthead nav a[aria-current] { font-weight: 700; }
 .menu-button { display: none; }
 .press, .pen-link, .theory-link, .watch, .return-top {
   font-family: var(--body); font-weight: 590; display: inline-flex; justify-content: center; align-items: center; gap: 10px;
@@ -117,7 +126,7 @@ html { overflow-x: clip; }
 .pen-link:hover, .theory-link:hover, .endlinks nav a:hover { text-decoration: underline 2px var(--flame); text-underline-offset: 5px; }
 .shelf { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,1.95vw,36px); }
 .entry {
-  position: relative; display: flex; flex-direction: column; border: 1.25px solid rgb(91 26 3 / .53); border-radius: 3px;
+  position: relative; display: flex; flex-direction: column; border: 1.25px solid rgb(55 71 79 / .53); border-radius: 3px;
   transition: transform .34s var(--curve), box-shadow .34s var(--curve); background-color: var(--sheet);
 }
 .entry:hover { transform: translateY(-4px); box-shadow: 0 4px 0 var(--gold); }
@@ -125,12 +134,12 @@ html { overflow-x: clip; }
   position: relative; display: grid; place-items: center; padding: 16px;
   border-bottom: 1px solid var(--hairline); border-radius: 3px;
   background-color: var(--tint);
-  background-image: linear-gradient(to right, rgb(91 26 3 / .055) 1px, transparent 1px),linear-gradient(rgb(91 26 3 / .055) 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgb(55 71 79 / .055) 1px, transparent 1px),linear-gradient(rgb(55 71 79 / .055) 1px, transparent 1px);
   background-size: 18px 18px; background-position: center; overflow: hidden;
 }
 .specimen {
-  aspect-ratio: 1; width: 54%; background: url('/plates/apparatus.webp') no-repeat;
-  background-size: 300% 200%; mix-blend-mode: multiply; transition: transform .42s var(--curve);
+  aspect-ratio: 1; width: 54%; background: url('/plates/apparatus-slate-transparent.png') no-repeat;
+  background-size: 300% 200%; background-color: transparent; mix-blend-mode: multiply; transition: transform .42s var(--curve);
 }
 .drawing-bernoulli { transform: scale(1.23) translateY(-7%); }
 .entry:hover .specimen { scale: 1.04; transition: scale .42s var(--curve); }
@@ -148,7 +157,6 @@ html { overflow-x: clip; }
 .stretch::after { position: absolute; inset: 0; content: ''; z-index: 1; }
 .entry-details p { flex-grow: 1; }
 .theory-link { position: relative; z-index: 2; font-size: 16px; margin: 12px 0 -9px; }
-.colophon { position: relative; padding-top: clamp(64px,7vw,130px); }
 .endlinks { position: relative; z-index: 2; }
 .endlinks .signature { font-size: 30px; }
 .endlinks nav a { font-size: 18px; }
@@ -157,7 +165,7 @@ html { overflow-x: clip; }
 .landscape { margin-top: -4vw; }
 .imprint { background-color: var(--umber); color: var(--sheet); padding-block: 19px; font-size: 14px; }
 .tour { border: 1.5px solid var(--umber); border-radius: 3px; width: min(92%,470px); color: var(--umber); padding: 0; background: var(--sheet); max-height: 88dvh; }
-.tour::backdrop { background: rgb(91 26 3 / .45); }
+.tour::backdrop { background: rgb(55 71 79 / .45); }
 .tour > section { padding: 32px; }
 .tour .specimen { width: 156px; margin: 0 auto 24px; }
 .tour h2 { font-size: 32px; margin: 10px 0; }
@@ -249,8 +257,8 @@ html { overflow-x: clip; }
   --font-serif: var(--display-face);
   --font-mono: Consolas, monospace;
   --font-sans: var(--body);
-  --border: rgb(91 26 3 / .21);
-  --border-strong: rgb(91 26 3 / .48);
+  --border: rgb(55 71 79 / .21);
+  --border-strong: rgb(55 71 79 / .48);
   --radius: 4px;
 }
 .workroom .mast-row { width: calc(100% - 48px); max-width: none; }
@@ -265,7 +273,7 @@ html { overflow-x: clip; }
 .workroom .panel-tabs { border-bottom: 3px double var(--hairline); }
 .workroom .cam-btn.active { outline: 1px solid var(--hairline); outline-offset: -4px; }
 .workroom :is(.card,.panel-tabs,.mobile-drawer-toggle,.formula-box,.callout-tag,.book-label,.mat-pill,.readout-box,.micro-nudge button) { background-color: var(--sheet); }
-.workroom :is(.card,.readout-box) { background-color: rgb(255 193 92 / .08); }
+.workroom :is(.card,.readout-box) { background-color: rgb(207 216 220 / .08); }
 .workroom .predict-card { background: var(--tint); color: var(--umber); border-color: var(--flame); }
 .workroom .predict-card.verified { background: var(--gold); }
 .workroom .mat-pill.active, .workroom .cam-btn.active { background-color: var(--gold); color: var(--umber); }
@@ -328,7 +336,7 @@ html { overflow-x: clip; }
 }
 @media(max-width: 1040px) {
   :root { --gutter: 4vw; }
-  .masthead nav { gap: 21px; }
+  .masthead nav { gap: 6px; }
   .frontispiece { grid-template-columns: 47fr 53fr; }
   .opening .press { padding-inline: 17px; gap: 10px; font-size: 14px; }
   .watch { font-size: 14px; gap: 7px; }
@@ -354,8 +362,8 @@ html { overflow-x: clip; }
   .workroom .camera-bar { bottom: 6px; left: 5px; right: 5px; gap: 4px; }
   .workroom .cam-btn { padding-inline: 7px; }
   .highlights .entry:last-child { display: none; }
-  .masthead nav { gap: 16px; }
-  .masthead nav a { font-size: 16px; }
+   .masthead nav { gap: 6px; }
+   .masthead nav a { font-size: 14px; }
   .signature { font-size: 27px; }
   .signature img { margin-right: 6px; }
   .masthead .press { font-size: 14px; padding-inline: 16px; min-height: 42px; }
@@ -369,10 +377,10 @@ html { overflow-x: clip; }
   .masthead nav { display: none; }
   .masthead nav[data-open=true] {
     display: flex; position: absolute; inset: 100% 0 auto; align-items: stretch; flex-direction: column;
-    gap: 3px; padding: 14px var(--gutter) 24px; box-shadow: 0 12px 16px rgb(91 26 3 / .11);
-    border-block: 1px solid var(--hairline); background-color: var(--sheet);
+    gap: 3px; padding: 14px var(--gutter) 24px; box-shadow: 0 12px 16px rgb(55 71 79 / .11);
+    border: 0; border-block: 1px solid var(--hairline); border-radius: 0; background-color: var(--sheet);
   }
-  .masthead nav a { font-size: 20px; width: fit-content; }
+   .masthead nav a { min-height: 40px; padding-inline: 12px; font-size: 20px; width: fit-content; border-radius: 8px; }
   .masthead .press { margin-left: auto; }
   .menu-button { display: grid; width: 44px; height: 44px; place-items: center; }
   .frontispiece { grid-template-columns: minmax(0,1fr); padding-block: 38px 26px; text-align: center; }
@@ -413,7 +421,6 @@ html { overflow-x: clip; }
   .entry-details h3 { font-size: 26px; }
   .entry-details .smalltype { font-size: 11px; }
   .shelf-title { gap: 12px; }
-  .colophon { overflow: hidden; padding-top: 52px; }
   .landscape { width: 160%; margin-left: -30%; }
   .endlinks nav { gap: 12px; justify-content: space-between; }
   .endlinks nav a { font-size: 14px; }

@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 
-const picture = '/plates/telescope.webp';
+const picture = '/plates/telescope-slate.png';
 const directions: Record<string, [number, number]> = {
   ArrowUp: [0, -5],
   ArrowDown: [0, 5],
@@ -74,7 +74,7 @@ export function TelescopePlate() {
           height="1024"
           fetchPriority="high"
           draggable={false}
-          alt="An engraved brass telescope, physics books and an open notebook against a watercolor sun"
+          alt="A slate observatory telescope beside an open physics notebook under a circular night-sky window"
         />
         <span aria-hidden="true" className="lens-light" />
         <svg className="tracings" viewBox="0 0 1536 1024" aria-hidden="true">

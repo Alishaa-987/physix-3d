@@ -3,5 +3,5 @@
 <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/>
 <feColorMatrix type="saturate" values="0"/>
 </filter>
-<path fill="#5B1A03" d="M0 0h170v170H0z" filter="url(#grain)"/>
+<path fill="#37474f" d="M0 0h170v170H0z" filter="url(#grain)"/>
 </svg>

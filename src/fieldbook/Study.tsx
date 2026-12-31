@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Bookmark, Check, Download, NotebookPen, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Bookmark, Check, Download, NotebookPen, RotateCcw, X } from 'lucide-react';
 import { lessons, numberOf, openLab, readTheory, writeNote, type Lesson } from './lessons';
 import { Plate, Spark } from './Marks';
 import { Entry, type ShelfProps } from './Shelf';
 import { useLabNote } from './useLabNote';
 import { MistakeBook } from '../learning/BeforeLab';
+import { ReflectionEditor } from '../learning/ReflectionEditor';
+import { getReflection } from '../learning/reflection';
 
 function Contents({current, notebook = false}: {current: Lesson; notebook?: boolean}) {
   return <nav aria-label="Choose a topic" className="contents">
@@ -33,6 +35,7 @@ export function Theory({topic}: {topic: Lesson}) {
         <div className="instruction"><h3>Try this in the lab</h3><p>{topic.challenge}</p></div>
         <div className="inline-actions">
           <a className="press inked" href={openLab(topic)}>Start experiment <ArrowUpRight size={18}/></a>
+            <a className="pen-link" href="/textbook"><BookOpen size={17}/> Read textbook</a>
           <a className="pen-link" href={writeNote(topic)}><NotebookPen size={18}/>Write a note</a>
         </div>
       </article>
@@ -124,6 +127,7 @@ export function Notebook({topic, ...shelf}: {topic: Lesson} & ShelfProps) {
         </div>
       </section>
     </div>
+    <ReflectionEditor key={'reflection-' + topic.slug} topic={topic.slug} initialValue={getReflection(topic.slug)} />
     <div className="row shelf-title">
       <h2>Bookmarks</h2>
       <a className="pen-link" href="/experiments">Browse <ArrowRight size={18}/></a>

@@ -15,14 +15,14 @@ The fluid and solids demonstrations include in-app explanations or derivations, 
 
 ## Learning modes
 
-Choose an experiment to see a short illustrated explanation in English and Roman Urdu. Start experiment opens Explore and starts a required eight-question challenge. Students can use any mode while answering it. Returning students with missed concepts get a focused retest.
+Choose an experiment to see a short illustrated explanation in English and Roman Urdu. Start experiment opens Explore without a quiz lock. Challenge mode is optional until it is selected. From that moment the student is bound to the challenge, must submit all eight questions, and must save a plain-language “What did you learn?” reflection before leaving. Returning students with missed concepts get a focused retest.
 
 - **Explore** lets you type a value or drag a slider. The units and results update with the model. Listen reads the current result using the browser's English speech synthesis. Changing the result stops the old explanation.
 - **Inspect** lets you tap a part or choose it from a list. One label follows the selected part. The panel opens in English and offers a Roman Urdu switch, with formulas available under Textbook note. Change the sample in Explore to inspect another solid.
 - **Walkthrough** has six scenes. Switch the voice between English and Urdu, pause, reset, seek, mute or turn on captions. Both the English and Roman Urdu explanations stay visible when paused. Try these settings applies the displayed setup to Explore.
-- **Challenge** runs the live 3D apparatus. Students compare setups or change the parameters themselves, then submit all their answers together. The final review shows the score, each answer and its explanation. Each correct answer is worth 10 points.
+- **Challenge** runs the live 3D apparatus. Students compare setups or change the parameters themselves, then submit all their answers together. The final review shows the score, each answer and its explanation, followed by the mandatory Notebook reflection. Each correct answer is worth 10 points.
 
-Open the optional Mistake Book in Notebook to see missed concepts and practise them on the next visit. Progress and mistakes stay in the browser's local storage. Reloading resumes an unfinished experiment. This is an in-app learning rule. It does not prevent closing the browser, and clearing site data removes progress.
+Open the optional Mistake Book in Notebook to see missed concepts and practise them on the next visit. The saved learning reflection remains with the experiment in Notebook. Progress, notes, and mistakes stay in the browser's local storage. Reloading resumes an unfinished challenge. This is an in-app learning rule. It does not prevent closing the browser, and clearing site data removes progress.
 
 Each experiment has two synchronized MP4s, a preview image and English and Roman Urdu WebVTT files in `public/walkthroughs`. The English recordings use Windows speech synthesis. The Urdu recordings use the [Fasih Urdu voice](https://huggingface.co/IhorShevchuk/piper-voice-ur-fasih) with Piper. Keep the chapter start times and lab presets in `src/learning/chapters.json` in sync with the films. Playback does not require any voice software on the student's device.
 
@@ -70,9 +70,15 @@ npm run preview
 ```text
 src/
   App.tsx                 Selects and displays the active experiment
-  components/             Lab interfaces, controls, tables, and dialogs
+  components/             Lab interfaces, controls, tables, dialogs, and textbook UI
+  config/                 Environment-derived runtime configuration
+  fieldbook/              Routes, study pages, notebook, and presentation shell
+  learning/               Challenge business rules, reflections, and learning modes
+  lib/api/                Typed, reusable HTTP client boundary
+  lib/storage/            Safe browser-storage helpers
   physics/                Calculations and result types for each experiment
   three/                  Three.js scene controllers, geometry, and textures
+docs/                     Architecture and state-flow documentation
 cad/
   bernoulli_pipe.py       Parametric Bernoulli pipe CAD model
   searle_apparatus.py     Parametric Searle apparatus CAD model
@@ -104,3 +110,5 @@ Each script creates `cad/out/` if needed and writes its STEP and STL exports the
 - `cad/` — Optional Python CAD generators for physical model exports.
 
 The formulas, constants, and visual assumptions are implemented in the corresponding files under `src/physics/` and `src/three/`. Consult those modules when using the app for coursework or comparing its simplified model with a physical experiment.
+
+See [`docs/architecture.md`](docs/architecture.md) for the state boundaries, challenge lifecycle, environment variables, and API conventions. Copy `.env.example` to `.env.local` when a deployment needs a custom API or textbook URL.
