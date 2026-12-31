@@ -245,7 +245,7 @@ export class VenturiSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -302,9 +302,9 @@ export class VenturiSceneController {
       metalness: 0.78,
       roughness: 0.32,
     });
-    this.outlineMat = new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.45 });
+    this.outlineMat = new THREE.MeshBasicMaterial({ color: '#37474f', transparent: true, opacity: 0.45 });
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#FFF4D2',
+      color: '#f4f1ec',
       roughness: 0.06,
       metalness: 0.0,
       transparent: true,
@@ -334,7 +334,7 @@ export class VenturiSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.4);
     key.position.set(4.0, 8.0, 8.5);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
+    const rim = new THREE.DirectionalLight('#f4f1ec', 0.65);
     rim.position.set(-5.0, 3.0, 4.0);
     this.scene.add(rim);
   }
@@ -387,7 +387,7 @@ export class VenturiSceneController {
       this.dynamicGroup.add(
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineBasicMaterial({ color: '#5B1A03' }),
+          new THREE.LineBasicMaterial({ color: '#37474f' }),
         ),
       );
     });
@@ -411,10 +411,10 @@ export class VenturiSceneController {
       this.dynamicGroup.add(collar);
     });
 
-    // Clean A₁ & A₂ cross-section indicator rings inside glass tube
+    // Clean A? & A? cross-section indicator rings inside glass tube
     const ring1 = new THREE.Mesh(
       new THREE.TorusGeometry(rWide * 0.96, 0.012, 10, 36),
-      new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.7 }),
+      new THREE.MeshBasicMaterial({ color: '#37474f', transparent: true, opacity: 0.7 }),
     );
     ring1.rotation.y = Math.PI / 2;
     ring1.position.set(this.WIDE_TAP_X, PIPE_Y, 0);
@@ -466,7 +466,7 @@ export class VenturiSceneController {
               new THREE.Vector3(x - 0.09, ty, 0.092),
               new THREE.Vector3(x - 0.09 + w, ty, 0.092),
             ]),
-            new THREE.LineBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.55 }),
+            new THREE.LineBasicMaterial({ color: '#37474f', transparent: true, opacity: 0.55 }),
           ),
         );
       }
@@ -506,7 +506,7 @@ export class VenturiSceneController {
       );
     });
 
-    // 5. Crisp velocity arrows v₁ (wide) and v₂ (throat)
+    // 5. Crisp velocity arrows v? (wide) and v? (throat)
     if (this.options.showVectors) {
       const v1Arrow = new THREE.ArrowHelper(
         new THREE.Vector3(1, 0, 0),
@@ -556,7 +556,7 @@ export class VenturiSceneController {
     this.manometerLiq2.scale.set(1, h2, 1);
     this.manometerLiq2.position.y = base2 + h2 / 2;
 
-    // Exact textbook Δh dashed horizontal guides & double-headed vertical arrow
+    // Exact textbook ?h dashed horizontal guides & double-headed vertical arrow
     this.clearGroup(this.dimGroup);
     const midX = (this.WIDE_TAP_X + this.THROAT_TAP_X) * 0.5;
     const dashed = new THREE.LineDashedMaterial({ color: 0x5B1A03, dashSize: 0.09, gapSize: 0.06 });
@@ -675,31 +675,31 @@ export class VenturiSceneController {
         }> = [
           {
             id: 'a1',
-            label: 'A₁, v₁',
+            label: 'A?, v?',
             pos: new THREE.Vector3(this.WIDE_TAP_X, PIPE_Y - rWide - 0.34, 0.14),
             tone: 'packet',
           },
           {
             id: 'a2',
-            label: 'A₂, v₂',
+            label: 'A?, v?',
             pos: new THREE.Vector3(this.THROAT_TAP_X, PIPE_Y - 0.5, 0.14),
             tone: 'force',
           },
           {
             id: 'p1',
-            label: 'P₁',
+            label: 'P?',
             pos: new THREE.Vector3(this.WIDE_TAP_X, y1Top + 0.2, 0.12),
             tone: 'packet',
           },
           {
             id: 'p2',
-            label: 'P₂',
+            label: 'P?',
             pos: new THREE.Vector3(this.THROAT_TAP_X, y2Top + 0.2, 0.12),
             tone: 'force',
           },
           {
             id: 'dh',
-            label: `Δh = ${this.result.deltaHCm.toFixed(1)} cm`,
+            label: `?h = ${this.result.deltaHCm.toFixed(1)} cm`,
             pos: new THREE.Vector3((this.WIDE_TAP_X + this.THROAT_TAP_X) / 2, (y1Top + y2Top) / 2, 0.15),
             tone: 'energy',
           },

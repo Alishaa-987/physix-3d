@@ -157,7 +157,7 @@ export class TorricelliSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -183,7 +183,7 @@ export class TorricelliSceneController {
     });
 
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#FFF4D2',
+      color: '#f4f1ec',
       roughness: 0.06,
       metalness: 0.0,
       transparent: true,
@@ -194,7 +194,7 @@ export class TorricelliSceneController {
       side: THREE.DoubleSide,
     });
     this.waterMat = new THREE.MeshPhysicalMaterial({
-      color: '#EE7022',
+      color: '#90a4ae',
       roughness: 0.1,
       metalness: 0.0,
       transparent: true,
@@ -260,7 +260,7 @@ export class TorricelliSceneController {
     this.scene.add(tankCyl);
 
     // Crisp hairline edge lines for left/right tank walls + top/bottom rims
-    const edgeMat = new THREE.LineBasicMaterial({ color: '#5B1A03' });
+    const edgeMat = new THREE.LineBasicMaterial({ color: '#37474f' });
     [-this.TANK_R, this.TANK_R].forEach((ox) => {
       this.scene.add(
         new THREE.Line(
@@ -274,7 +274,7 @@ export class TorricelliSceneController {
     });
     const topRim = new THREE.Mesh(
       new THREE.TorusGeometry(this.TANK_R, 0.015, 10, 44),
-      new THREE.MeshBasicMaterial({ color: '#5B1A03' }),
+      new THREE.MeshBasicMaterial({ color: '#37474f' }),
     );
     topRim.rotation.x = Math.PI / 2;
     topRim.position.set(this.TANK_X, this.TANK_H_MAX, 0);
@@ -353,7 +353,7 @@ export class TorricelliSceneController {
     const jetCurve = new THREE.CatmullRomCurve3(curvePts);
     const jetMesh = new THREE.Mesh(
       new THREE.TubeGeometry(jetCurve, 44, 0.046, 12, false),
-      new THREE.MeshPhysicalMaterial({ color: '#EE7022', transparent: true, opacity: 0.72, roughness: 0.08 }),
+      new THREE.MeshPhysicalMaterial({ color: '#90a4ae', transparent: true, opacity: 0.72, roughness: 0.08 }),
     );
     jetMesh.userData.part = 'jet';
     this.dynamicGroup.add(jetMesh);
@@ -362,7 +362,7 @@ export class TorricelliSceneController {
     const impactX = orificeX + 0.06 + this.result.rangeRM * this.SCALE;
     const impactDot = new THREE.Mesh(
       new THREE.CircleGeometry(0.11, 20),
-      new THREE.MeshBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: '#37474f', transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
     );
     impactDot.rotation.x = -Math.PI / 2;
     impactDot.position.set(impactX, 0.008, 0);

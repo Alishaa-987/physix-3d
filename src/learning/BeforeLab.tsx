@@ -2,45 +2,56 @@ import { ArrowRight, BookOpen, Check, LockKeyhole } from 'lucide-react';
 import { Plate } from '../fieldbook/Marks';
 import { lessons, openLab, type Lesson } from '../fieldbook/lessons';
 import type { ExperimentId } from '../components/ExperimentSwitcher';
-import { startLab, useJournal, weakTopics } from './journal';
-import { questions, questionFor } from './questions';
+import { enterLab, useJournal } from './journal';
+import { questionFor } from './questions';
 import './lesson.css';
 
-export const overview: Record<ExperimentId, [string, string, string]> = {
-  solids: ['Why do salt and glass melt differently?',
-    'Salt has neat rows of tiny particles. Glass has small groups with no long rows. Polymers have long chains. Heat each sample and watch how its particles move.',
-    'Namak mein particles line mein hotay hain. Glass mein aisi lambi lines nahi hoti. Polymer mein chains hoti hain. Heat barhao aur dekho kis mein kya change aata hai.'],
-  archimedes: ['What keeps a block afloat?',
-    'The block pushes water out of the way. The water pushes back up. Collect the water that spills out and weigh it. That weight tells you how strong the upward push is.',
-    'Block ko pani mein daalo to kuch pani bahar niklega. Pani bhi block ko upar push karta hai. Jo pani bahar aaya us ka weight check karo. Itna hi push block ko milta hai.'],
-  bernoulli: ['Why does pressure change in a pipe?',
-    'Water speeds up when the pipe gets narrower. Moving faster or climbing higher takes energy. Watch how the pressure changes to supply that energy.',
-    'Pipe patla ho to pani tez guzarta hai. Tez hone aur upar jane ke liye energy chahiye. Dekho is se pani ka pressure kaise change hota hai.'],
-  venturi: ['Can two water levels tell us the speed?',
-    'Water moves faster through the narrow middle of this pipe. There it pushes less on the pipe walls. Watch the levels in the two upright tubes. A bigger gap means faster flow in this pipe.',
-    'Pipe beech se patla hai. Yahan pani tez hai aur pressure kam hai. Upar wali dono tubes ka level dekho. Isi pipe mein gap jitna bara hoga, flow utna tez hoga.'],
-  torricelli: ['Where should the hole go?',
-    'Water above a hole pushes the stream out. A low hole gives more speed, but a high hole gives the water more time to fall. Move the hole to see which stream reaches farthest.',
-    'Hole ke upar jitna zyada pani hoga, pani utna tez niklega. Hole upar karo to pani ko girne ka time zyada milta hai. Dekho pani kab sab se door jata hai.'],
-  searle: ['How much can a steel wire stretch?',
-    'A small weight can stretch a wire by less than a millimetre. Add a disc and turn the screw until the bubble comes back to the middle. The change in the reading tells you how much the wire stretched.',
-    'Weight lagao to wire thori si lambi hoti hai. Screw ghuma kar bubble ko dobara beech mein lao. Pehli aur doosri reading ka farq batayega ke wire kitni stretch hui.'],
+type Preview = { question: string; introduction: string };
+const previews: Record<ExperimentId, Preview> = {
+  solids: {
+    question: 'Why do salt, glass and polymers behave differently when they are heated?',
+    introduction: 'This experiment compares the arrangement of particles inside three solids. A crystal has a repeating pattern, glass has no long-range repeating pattern, and a polymer is made from long chains. Heating changes the motion of these particles and helps us compare their structures.',
+  },
+  archimedes: {
+    question: 'Why does one object float while another sinks?',
+    introduction: 'A fluid exerts pressure on every surface under it. Pressure is greater at greater depth, so the pressure on the lower surface can produce an upward buoyant force. This experiment measures that force from the weight of the water displaced by the object.',
+  },
+  bernoulli: {
+    question: 'How are pressure, speed and height connected in a moving fluid?',
+    introduction: 'For steady flow with negligible friction, the energy per unit volume of a fluid is shared between pressure energy, kinetic energy and gravitational potential energy. When water speeds up or rises, another part of its energy must decrease.',
+  },
+  venturi: {
+    question: 'How can a pressure difference tell us the speed of water?',
+    introduction: 'In steady incompressible flow, the same volume of water passes every cross-section each second. A narrow section therefore makes the water move faster. Bernoulli’s principle then predicts a lower pressure at the narrow throat, which we read from the two connected tubes.',
+  },
+  torricelli: {
+    question: 'What controls the speed and range of a water jet?',
+    introduction: 'Water leaving a small opening in an open tank behaves like a projectile. The height of water above the opening supplies the pressure and sets the exit speed. The jet range also depends on how long the stream falls under gravity.',
+  },
+  searle: {
+    question: 'How can we measure the stiffness of a metal wire?',
+    introduction: 'A loaded wire extends by a small amount. By measuring the force, original length, diameter and extension, we can calculate Young’s modulus, which compares tensile stress with tensile strain. A second wire helps remove the effect of temperature changes.',
+  },
 };
 
 export function BeforeLab({topic, begin}: {topic: Lesson; begin: () => void}) {
-  const [title,english,roman] = overview[topic.slug];
-  const weak = weakTopics(topic.slug);
-  const count = weak.length || questions[topic.slug].length;
+  const preview = previews[topic.slug];
   return <section className="before-lab margin">
     <figure><Plate item={topic}/><figcaption>{topic.title}</figcaption></figure>
     <article>
       <div className="smalltype"><BookOpen size={16}/> Before you begin · {topic.title}</div>
-      <h1>{title}</h1>
-      <p>{english}</p>
-      <div className="before-roman"><strong>Roman Urdu</strong><p lang="ur-Latn">{roman}</p></div>
-      <p className="completion-rule"><LockKeyhole size={17}/> {weak.length ? 'This retest covers the topics you missed. ' : ''}Answer {count} {count === 1 ? 'question' : 'questions'} and submit to finish. You can review your answers at the end.</p>
+      <h1>{preview.question}</h1>
+      <p>{preview.introduction}</p>
+      <section className="textbook-preview" aria-label="Textbook context">
+        <div className="smalltype">Textbook idea</div>
+        <p><strong>{topic.principle}</strong></p>
+        <p>{topic.explanation}</p>
+        <h2>What you will observe</h2>
+        <p>{topic.challenge}</p>
+      </section>
+      <p className="completion-rule"><LockKeyhole size={17}/> Explore the apparatus freely. Challenge mode is optional, but once you start it you must finish every question and save your learning reflection before leaving.</p>
       <div className="inline-actions">
-        <button type="button" className="press inked" onClick={() => {begin(); startLab(topic.slug);}}>Start experiment <ArrowRight size={17}/></button>
+        <button type="button" className="press inked" onClick={() => {begin(); enterLab(topic.slug);}}>Start experiment <ArrowRight size={17}/></button>
         <a href="/experiments" className="pen-link">Back to experiments</a>
       </div>
     </article>

@@ -9,7 +9,7 @@ export interface FluidPreset {
 
 export const ARCHIMEDES_FLUIDS: FluidPreset[] = [
   { id: 'oil', name: 'Oil (850)', densityKgM3: 850, colorHex: '#d4a63a' },
-  { id: 'water', name: 'Water (1000)', densityKgM3: 1000, colorHex: '#EE7022' },
+  { id: 'water', name: 'Water (1000)', densityKgM3: 1000, colorHex: '#90a4ae' },
   { id: 'seawater', name: 'Sea (1030)', densityKgM3: 1030, colorHex: '#D15C1C' },
   { id: 'brine', name: 'Brine (1250)', densityKgM3: 1250, colorHex: '#A3481F' },
 ];

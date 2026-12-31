@@ -1,10 +1,12 @@
 import { Fragment, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Award, Check, SlidersHorizontal, X } from 'lucide-react';
 import type { ExperimentId } from '../components/ExperimentSwitcher';
+import { lessonFor } from '../fieldbook/lessons';
 import { goTo, guess, submit, useJournal } from './journal';
 import { questionFor } from './questions';
 import { comparison } from './comparison';
 import { LabMode } from './mode';
+import { ReflectionEditor } from './ReflectionEditor';
 import './desk.css';
 
 type Props = {
@@ -22,7 +24,7 @@ export function Challenge({id, apply, controls, restoreSetup}: Props) {
   const [preset, setPreset] = useState<number | null>(null);
   const index = run?.submitted ? review : run?.index ?? 0;
   const item = run?.items[index];
-  const setup = item && comparison(id, item);
+  const setup = item ? comparison(id, item) : null;
 
   // Restore the student's original Explore settings when the challenge panel closes.
   useLayoutEffect(() => restoreSetup, []);
@@ -41,6 +43,7 @@ export function Challenge({id, apply, controls, restoreSetup}: Props) {
   const {items, submitted} = run;
   const total = items.length;
   const [, prompt, options, answer, why] = questionFor(id, item);
+  const lesson = lessonFor(id);
   const results = submitted ? items.map(it => it.choice === questionFor(id,it)[3]) : [];
   const correct = results.filter(Boolean).length;
   const last = index === total - 1;
@@ -70,6 +73,10 @@ export function Challenge({id, apply, controls, restoreSetup}: Props) {
   </div>;
 
   return <aside className="side-panel study-aside quiz-aside" aria-label="Challenge">
+    <div className="challenge-header">
+      <div><span>Live assessment</span><strong>10-question challenge</strong></div>
+      <small><i aria-hidden="true"/>3D model active</small>
+    </div>
     <div className="study-scroll" ref={scroll}>
       <div className="quiz-round">
         {submitted ? <>
@@ -77,7 +84,14 @@ export function Challenge({id, apply, controls, restoreSetup}: Props) {
           <h2 role="status">{correct} of {total} correct</h2>
           <p className="study-meta">{correct === total ? 'Select a question to revisit its experiment.' :
             'Your next retest will cover the topics you missed.'}</p>
-          <a className="study-action" href="/experiments">Finish experiment <ArrowRight size={16}/></a>
+          {!run.reflection.trim() && <ReflectionEditor topic={id} onSaved={() => setReview(0)} />}
+          {run.reflection.trim() && <>
+            <p className="study-note" role="status">Your learning reflection is saved. You can leave the lab now.</p>
+            <div className="quiz-navigation">
+              <a className="study-action" href={'/notebook?topic=' + id}>Open Notebook <ArrowRight size={16}/></a>
+              <a className="study-action" href="/experiments">Finish experiment <ArrowRight size={16}/></a>
+            </div>
+          </>}
           <h3>Review answers</h3>
           <div className="review-list">
             {items.map((entry,i) => <button type="button" key={entry.index} aria-pressed={i === index}
@@ -100,6 +114,7 @@ export function Challenge({id, apply, controls, restoreSetup}: Props) {
           <div className="study-kicker"><Award size={18}/> {run.focused ? 'Retest' : 'Challenge'} <span>Question {index+1} of {total}</span></div>
           <div className="quiz-progress" aria-hidden="true">{items.map((entry,i) =>
             <i key={entry.index} data-state={i === index ? 'current' : entry.choice !== null ? 'done' : ''}/>)}</div>
+          <p className="quiz-principle"><b>{lesson.concept}</b> · {lesson.principle}</p>
           {blocked && <p role="alert" className="study-note">Answer every question and submit to leave the lab.</p>}
           <h2 aria-live="polite">{prompt}</h2>
           {experiment}

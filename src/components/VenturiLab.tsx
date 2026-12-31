@@ -288,7 +288,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             <div className="readout-grid">
               <div className="readout-box">
                 <div className="readout-label">Wide Speed (v₁)</div>
-                <div className="readout-val" style={{ color: '#5B1A03' }}>
+                <div className="readout-val" style={{ color: '#37474f' }}>
                   {res.v1Ms.toFixed(2)} m/s
                 </div>
               </div>
@@ -317,7 +317,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
                 onClick={() => setConfig(DEFAULT_CONFIG)}
                 style={{
                   border: '1px solid var(--border-strong)',
-                  background: '#faf7f0',
+                  background: 'var(--sheet)',
                   borderRadius: 6,
                   padding: '2px 7px',
                   fontSize: '10px',
@@ -381,7 +381,7 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             <div className="formula-box">
               <strong>P₁ + ½ρv₁² = P₂ + ½ρv₂²</strong>
             </div>
-            <div className="formula-box" style={{ background: '#fcf6e8' }}>
+            <div className="formula-box" style={{ background: 'var(--tint)' }}>
               <strong>P₁ − P₂ = ½ρ(v₂² − v₁²)</strong>
             </div>
             <div className="formula-box">

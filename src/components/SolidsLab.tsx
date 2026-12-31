@@ -286,7 +286,7 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
                 onClick={() => setConfig(DEFAULT_CONFIG)}
                 style={{
                   border: '1px solid var(--border-strong)',
-                  background: '#faf7f0',
+                  background: 'var(--sheet)',
                   borderRadius: 6,
                   padding: '2px 7px',
                   fontSize: '10px',

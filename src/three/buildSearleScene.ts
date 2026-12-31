@@ -244,7 +244,7 @@ export class SearleSceneController {
 
     // Clean bright textbook paper backdrop matching all experiments
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     // Studio HDRI reflections via PMREM RoomEnvironment (zero network fetch!)
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
@@ -289,7 +289,7 @@ export class SearleSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.55);
     key.position.set(5.2, 7.6, 7.2);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#FFF4D2', 0.72);
+    const rim = new THREE.DirectionalLight('#f4f1ec', 0.72);
     rim.position.set(-4.8, 2.2, 2.6);
     this.scene.add(rim);
   }
@@ -647,7 +647,7 @@ export class SearleSceneController {
     const liquidGeo = new THREE.CylinderGeometry(vialR - 0.012, vialR - 0.012, vialLen, 28);
     liquidGeo.rotateZ(Math.PI / 2);
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: '#FFC15C',
+      color: '#cfd8dc',
       roughness: 0.12,
       metalness: 0.0,
       transmission: 0.65,
@@ -666,7 +666,7 @@ export class SearleSceneController {
       color: '#ffffff',
       roughness: 0.05,
       metalness: 0.0,
-      emissive: '#FFF4D2',
+      emissive: '#f4f1ec',
       emissiveIntensity: 0.55,
       clearcoat: 1.0,
     });

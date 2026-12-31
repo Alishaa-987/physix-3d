@@ -25,6 +25,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Compare two solids', salt(25), glass(25)],
     ['Compare two solids', glass(25), chain(25)],
     ['Polymer temperature', chain(25), chain(90)],
+    ['Salt temperature', salt(600), salt(850)],
+    ['Compare two solids', salt(25), glass(25)],
   ],
   archimedes: [
     ['Block density', block(500), block(1000)],
@@ -35,6 +37,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Block density', block(500), block(1000)],
     ['Block density', block(500), block(1500)],
     ['Block density', block(1500), block(2000)],
+    ['Block density', block(1000), block(1500)],
+    ['Block volume', block(500,0.5), block(500,1)],
   ],
   bernoulli: [
     ['Outlet diameter', pipe(10), pipe(7)],
@@ -44,6 +48,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Outlet diameter', pipe(8), pipe(5)],
     ['Outlet height', pipe(5), pipe(5,2)],
     ['Outlet height', pipe(10), pipe(10,2)],
+    ['Outlet height', pipe(5), pipe(5,2)],
+    ['Outlet diameter', pipe(10), pipe(5)],
     ['Outlet height', pipe(5), pipe(5,2)],
   ],
   venturi: [
@@ -55,6 +61,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Throat radius', meter(3.5), meter(2.5)],
     ['Inlet speed', meter(2.5), meter(2.5,0.5)],
     ['Inlet speed', meter(2.5,0.5), meter(2.5)],
+    ['Throat radius', meter(4), meter(2.5)],
+    ['Inlet speed', meter(2.5,0.5), meter(2.5)],
   ],
   torricelli: [
     ['Water level', tank(1.5,1), tank(2,1)],
@@ -65,6 +73,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Opening height', tank(3,1), tank(3,2)],
     ['Opening height', tank(3,1), tank(3,2)],
     ['Opening height', tank(3,2), tank(3,1.5)],
+    ['Water level', tank(1.5,1), tank(3,1)],
+    ['Opening height', tank(3,1.5), tank(3,0.5)],
   ],
   searle: [
     ['Added discs', wire(0), wire(1)],
@@ -75,6 +85,8 @@ const pairs: Record<ExperimentId, Pair[]> = {
     ['Added discs', wire(1,0.36), wire(2,0.36)],
     ['Levelled readings', wire(1,0.36), wire(2,0.72)],
     ['Levelled readings', wire(1,0.36), wire(2,0.72)],
+    ['Added discs', wire(0), wire(1)],
+    ['Wire diameter', wire(1), wire(1,0,0.48)],
   ],
 };
 
@@ -125,7 +137,8 @@ const units: Record<string,string> = {
 };
 
 export function comparison(id: ExperimentId, item: {index:number; recall:boolean}) {
-  const pair = (item.recall && retests[id]?.[item.index]) || pairs[id][item.index];
+  const pair = (item.recall && retests[id]?.[item.index]) || pairs[id]?.[item.index] || pairs[id]?.[0];
+  if (!pair) return null;
   const [title, first, second] = pair;
   const fields = Object.keys(first).filter(key => first[key] !== second[key]);
   const presets = [first, second].map(values => ({

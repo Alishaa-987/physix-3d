@@ -60,7 +60,7 @@
 .study-note { margin: 16px 0; font-size: 14px; }
 .study-note p:last-child { margin-bottom: 0; }
 .study-action { background: var(--umber); color: var(--sheet); padding: 11px 17px; width: 100%; border-radius: 3px; }
-.study-action:hover,.player button:first-child:hover { background-color: #84330c; }
+.study-action:hover,.player button:first-child:hover { background-color: var(--flame); }
 .lab-desk[data-mode=walkthrough] .viewport > :not(.top-bar,.cinema) { visibility: hidden; }
 .lab-desk[data-mode=walkthrough] .top-actions > :not(.exp-switcher),
 .lab-desk[data-mode=walkthrough] .brand-sub { display: none; }
@@ -71,6 +71,8 @@
 .cinema video {
   object-fit: contain; min-height: 0; width: 100%; max-width: 960px; flex: 1;
   cursor: pointer; background-color: var(--sheet);
+  /* Keep legacy walkthrough recordings inside the slate observatory system until they are re-rendered. */
+  filter: grayscale(.82) sepia(.18) hue-rotate(158deg) saturate(.75) contrast(.98) brightness(1.06);
 }
 .player { width: min(100%, 960px); flex: none; }
 .player > div { display: flex; align-items: center; gap: 8px; }
@@ -93,6 +95,7 @@
 .parameter input[type=number] { width: 88px; font: 600 14px var(--body); text-align: right; padding: 6px 3px; }
 .parameter input[aria-invalid=true] { border-color: var(--crimson); }
 .parameter small { color: var(--crimson); display: block; margin-top: 4px; }
+.study-modes button:disabled { opacity: .45; cursor: not-allowed; }
 @media(max-width: 900px) {
   .workroom .lab-desk { --mode-height: 50px; }
   .study-modes button { font-size: 12px; padding: 3px 6px; gap: 3px; flex: 1; flex-direction: column; }
@@ -142,6 +145,10 @@
 .language-pick span { margin-left:auto; font-variant-numeric:tabular-nums; }
 .film-aside .study-scroll { padding-top:0; }
 .film-aside .step-reading { padding:7px 10px; }
+.walkthrough-theory { border-block: 1px solid var(--hairline); margin: 12px 0; padding: 8px 0; font-size: 14px; }
+.walkthrough-theory summary { cursor: pointer; font-weight: 600; }
+.walkthrough-theory p { margin: 7px 0 0; }
+.quiz-principle { border-block: 1px solid var(--hairline); padding: 8px 0; font-size: 13px; }
 .film-aside h3 { display:flex; gap:6px; align-items:center; margin-top:15px; }
 .part-fact { border-top:1px solid var(--hairline); margin-top:20px; font-size:14px; }
 .part-fact summary { cursor:pointer; padding:10px 0; }
@@ -184,3 +191,26 @@
 .quiz-navigation .study-action:disabled { opacity: .55; cursor: default; }
 .review-list button { display: inline-flex; align-items: center; gap: 4px; }
 .book-topic > h2 { margin: 22px 0 8px; font: 600 25px var(--display-face); }
+.lab-desk[data-mode=challenge] .app-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(500px, min(46vw, 700px)); }
+.lab-desk[data-mode=challenge] .quiz-aside { width: auto; min-width: 0; overflow: hidden; border-left: 3px double var(--hairline); box-shadow: -12px 0 32px rgb(55 71 79 / .12); }
+.challenge-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 24px; border-bottom: 3px double var(--hairline); background: var(--tint); }
+.challenge-header div { display: grid; gap: 2px; }
+.challenge-header span { color: var(--flame); font: 700 10px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.challenge-header strong { font: 600 24px/1 var(--display-face); }
+.challenge-header small { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.challenge-header i { width: 8px; height: 8px; border-radius: 50%; background: var(--flame); box-shadow: 0 0 0 3px rgb(144 164 174 / .2); }
+.quiz-aside .study-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 28px clamp(24px, 3vw, 42px) 44px; }
+.quiz-aside .quiz-round { max-width: 680px; margin: 0 auto; }
+.quiz-aside .quiz-progress i { height: 8px; }
+.quiz-aside .guess { min-height: 58px; padding: 16px 15px; font-size: 16px; line-height: 1.45; }
+.quiz-aside .guess b { font-size: 23px; }
+.quiz-aside .quiz-navigation .study-action { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.quiz-aside .quiz-navigation { position: static; padding: 0; background: none; }
+@media(max-width: 900px) {
+  .lab-desk[data-mode=challenge] .app-shell { display: flex; flex-direction: column; }
+  .lab-desk[data-mode=challenge] .viewport { flex: none; height: 36%; min-height: 260px; }
+  .lab-desk[data-mode=challenge] .quiz-aside { height: 64%; flex: none; border-left: 0; border-top: 3px double var(--hairline); border-radius: 0; }
+  .quiz-aside .study-scroll { padding: 18px 20px 30px; }
+  .challenge-header { padding: 10px 17px; }
+  .challenge-header strong { font-size: 20px; }
+}

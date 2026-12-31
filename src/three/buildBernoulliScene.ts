@@ -470,7 +470,7 @@ export class BernoulliSceneController {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -555,7 +555,7 @@ export class BernoulliSceneController {
       roughness: 0.56,
     });
     this.glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#FFF4D2',
+      color: '#f4f1ec',
       roughness: 0.05,
       metalness: 0.0,
       transparent: true,
@@ -580,8 +580,8 @@ export class BernoulliSceneController {
       side: THREE.FrontSide,
     });
     this.packetMat = new THREE.MeshPhysicalMaterial({
-      color: '#5B1A03',
-      emissive: '#5B1A03',
+      color: '#37474f',
+      emissive: '#37474f',
       emissiveIntensity: 0.18,
       roughness: 0.18,
       transparent: true,
@@ -600,7 +600,7 @@ export class BernoulliSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.42);
     key.position.set(4.5, 8.5, 8.0);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
+    const rim = new THREE.DirectionalLight('#f4f1ec', 0.65);
     rim.position.set(-5.0, 4.0, 3.0);
     this.scene.add(rim);
   }
@@ -612,7 +612,7 @@ export class BernoulliSceneController {
         new THREE.Vector3(-4.6, 0.0, 0),
         new THREE.Vector3(4.6, 0.0, 0),
       ]),
-      new THREE.LineDashedMaterial({ color: '#5B1A03', dashSize: 0.18, gapSize: 0.1 }),
+      new THREE.LineDashedMaterial({ color: '#37474f', dashSize: 0.18, gapSize: 0.1 }),
     );
     datumLine.computeLineDistances();
     this.scene.add(datumLine);
@@ -656,7 +656,7 @@ export class BernoulliSceneController {
         ? '#9c6e0a'
         : this.config.fluidId === 'glycerine'
           ? '#994317'
-          : '#5B1A03',
+          : '#37474f',
     );
 
     // 1. Inner continuous flowing ideal fluid column
@@ -715,7 +715,7 @@ export class BernoulliSceneController {
       }
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: '#FFF4D2', transparent: true, opacity: 0.55 }),
+        new THREE.LineBasicMaterial({ color: '#f4f1ec', transparent: true, opacity: 0.55 }),
       );
       this.pipeDynamicGroup.add(line);
     });

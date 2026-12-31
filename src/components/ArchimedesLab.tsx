@@ -301,7 +301,7 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onSwitchExperiment
               </div>
               <div className="readout-box">
                 <div className="readout-label">Displaced Fluid</div>
-                <div className="readout-val" style={{ color: '#5B1A03' }}>
+                <div className="readout-val" style={{ color: '#37474f' }}>
                   {res.displacedMassGrams.toFixed(0)} g
                 </div>
               </div>
@@ -323,7 +323,7 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onSwitchExperiment
                 onClick={() => setConfig(DEFAULT_CONFIG)}
                 style={{
                   border: '1px solid var(--border-strong)',
-                  background: '#faf7f0',
+                  background: 'var(--sheet)',
                   borderRadius: 6,
                   padding: '2px 7px',
                   fontSize: '10px',

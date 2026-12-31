@@ -8,6 +8,7 @@ import { LabMode } from './mode';
 import { Challenge } from './Challenge';
 import { Walkthrough } from './Walkthrough';
 import { ExploreActive } from './Controls';
+import { startLab } from './journal';
 import './desk.css';
 
 const modes = [
@@ -49,7 +50,7 @@ function Pin({controller, part, name}: {controller: DeskProps['controller']; par
 }
 
 export function LabDesk({ id, host, controller, children, onTry, solid, controls, restoreSetup }: DeskProps) {
-  const {mode, setMode} = useContext(LabMode);
+  const {mode, setMode, blocked} = useContext(LabMode);
   const [romanUrdu, setRomanUrdu] = useState(false);
   const [selection, setSelection] = useState('');
   const panel = useRef<HTMLDivElement>(null);
@@ -66,6 +67,11 @@ export function LabDesk({ id, host, controller, children, onTry, solid, controls
   function selectPart(key: string) {
     setSelection(key);
     panel.current?.scrollTo(0, 0);
+  }
+  function chooseMode(next: typeof modes[number][0]) {
+    if (blocked && next !== 'challenge') return;
+    if (next === 'challenge' && mode !== 'challenge') startLab(id);
+    setMode(next);
   }
   function inspect(event: MouseEvent<HTMLDivElement>) {
     if (mode !== 'inspect' || !(event.target instanceof HTMLCanvasElement)) return;
@@ -86,7 +92,7 @@ export function LabDesk({ id, host, controller, children, onTry, solid, controls
   return <section className="lab-desk" data-mode={mode}>
     <nav aria-label="Experiment modes" className="study-modes">
       {modes.map(([key, label, Icon]) =>
-        <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>
+        <button key={key} type="button" disabled={blocked && key !== 'challenge'} aria-pressed={mode === key} onClick={() => chooseMode(key)}>
           <Icon size={17} />{label}
         </button>)}
     </nav>

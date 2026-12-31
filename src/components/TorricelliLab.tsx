@@ -272,7 +272,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
               </div>
               <div className="readout-box">
                 <div className="readout-label">Head (h₁ − h₂)</div>
-                <div className="readout-val" style={{ color: '#5B1A03' }}>
+                <div className="readout-val" style={{ color: '#37474f' }}>
                   {res.depthHM.toFixed(2)} m
                 </div>
               </div>
@@ -297,7 +297,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
                 onClick={() => setConfig(DEFAULT_CONFIG)}
                 style={{
                   border: '1px solid var(--border-strong)',
-                  background: '#faf7f0',
+                  background: 'var(--sheet)',
                   borderRadius: 6,
                   padding: '2px 7px',
                   fontSize: '10px',
@@ -365,7 +365,7 @@ export const TorricelliLab: React.FC<TorricelliLabProps> = ({ onSwitchExperiment
             <div className="formula-box">
               Both open to air: <strong>P₁ = P₂ = P₀</strong> &nbsp;and wide tank: <strong>v₁ ≈ 0</strong>
             </div>
-            <div className="formula-box" style={{ background: '#fcf6e8' }}>
+            <div className="formula-box" style={{ background: 'var(--tint)' }}>
               <strong>v₂ = √(2g(h₁ − h₂)) = √(2gh)</strong>
             </div>
           </div>

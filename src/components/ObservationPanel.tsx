@@ -45,13 +45,13 @@ export const ObservationPanel: React.FC<ObservationPanelProps> = ({
     <>
       {calc && sci && bookSci && (
         <div className="result-banner">
-          <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7b5816' }}>
+          <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--flame)' }}>
             Calculated Young&apos;s Modulus (Y)
           </div>
           <div className="result-big">
             {sci.mantissa} × 10<sup>{sci.exp}</sup> N/m²
           </div>
-          <div style={{ fontSize: '11.5px', color: '#5c4b27', marginTop: 3 }}>
+          <div style={{ fontSize: '11.5px', color: 'var(--soft-ink)', marginTop: 3 }}>
             Textbook: {bookSci.mantissa} × 10<sup>{bookSci.exp}</sup> N/m² · Error:{' '}
             <strong>{calc.percentError >= 0 ? '+' : ''}{calc.percentError.toFixed(1)}%</strong> · R² ={' '}
             {calc.rSquared.toFixed(3)}
@@ -107,7 +107,7 @@ export const ObservationPanel: React.FC<ObservationPanelProps> = ({
               cx={px(p.m)}
               cy={py(p.e)}
               r="4.2"
-              fill="#8E3911"
+              fill="#37474f"
               stroke="#fff"
               strokeWidth="1.2"
             />
@@ -149,7 +149,7 @@ export const ObservationPanel: React.FC<ObservationPanelProps> = ({
               onClick={onLoadSampleCurve}
               style={{
                 border: '1px solid var(--border-strong)',
-                background: '#faf7f0',
+                background: 'var(--sheet)',
                 borderRadius: 6,
                 padding: '2px 7px',
                 fontSize: '10px',

@@ -316,7 +316,7 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
                     onClick={() => setConfig(DEFAULT_CONFIG)}
                     style={{
                       border: '1px solid var(--border-strong)',
-                      background: '#faf7f0',
+                      background: 'var(--sheet)',
                       borderRadius: 6,
                       padding: '2px 7px',
                       fontSize: '10px',
@@ -410,13 +410,13 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
             <>
               {/* Live Conservation Banner */}
               <div className="result-banner">
-                <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7b5816' }}>
+                <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--flame)' }}>
                   Total Energy / Unit Volume (Constant)
                 </div>
                 <div className="result-big">
                   {(res.total1 / 1000).toFixed(2)} kPa
                 </div>
-                <div style={{ fontSize: '11.5px', color: '#5c4b27', marginTop: 2 }}>
+                <div style={{ fontSize: '11.5px', color: 'var(--soft-ink)', marginTop: 2 }}>
                   End 1: {(res.total1 / 1000).toFixed(2)} kPa · End 2: {(res.total2 / 1000).toFixed(2)} kPa ✓
                 </div>
               </div>
@@ -436,16 +436,16 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
                       <span className="mono">{((e.p + e.ke + e.pe) / 1000).toFixed(1)} kPa</span>
                     </div>
                     <div style={{ display: 'flex', height: 22, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                      <div style={{ width: pct(e.p), background: '#EE7022' }} title="Pressure P" />
-                      <div style={{ width: pct(e.ke), background: '#d97706' }} title="Kinetic ½ρv²" />
-                      <div style={{ width: pct(e.pe), background: '#8E3911' }} title="Potential ρgh" />
+                      <div style={{ width: pct(e.p), background: '#90a4ae' }} title="Pressure P" />
+                      <div style={{ width: pct(e.ke), background: '#cfd8dc' }} title="Kinetic ½ρv²" />
+                      <div style={{ width: pct(e.pe), background: '#37474f' }} title="Potential ρgh" />
                     </div>
                   </div>
                 ))}
                 <div style={{ display: 'flex', gap: 10, fontSize: 10.5, color: 'var(--ink-muted)', marginTop: 6 }}>
-                  <span>■ <strong style={{ color: '#EE7022' }}>P</strong> Pressure</span>
-                  <span>■ <strong style={{ color: '#d97706' }}>½ρv²</strong> K.E.</span>
-                  <span>■ <strong style={{ color: '#8E3911' }}>ρgh</strong> P.E.</span>
+                  <span>■ <strong style={{ color: '#90a4ae' }}>P</strong> Pressure</span>
+                  <span>■ <strong style={{ color: '#cfd8dc' }}>½ρv²</strong> K.E.</span>
+                  <span>■ <strong style={{ color: '#37474f' }}>ρgh</strong> P.E.</span>
                 </div>
               </div>
 
@@ -534,7 +534,7 @@ export const BernoulliLab: React.FC<BernoulliLabProps> = ({ onSwitchExperiment }
             <div className="formula-box">
               (P₁ − P₂)(m/ρ) = ½m(v₂² − v₁²) + mg(h₂ − h₁)
             </div>
-            <div className="formula-box" style={{ background: '#fcf6e8' }}>
+            <div className="formula-box" style={{ background: 'var(--tint)' }}>
               <strong>P₁ + ½ρv₁² + ρgh₁ = P₂ + ½ρv₂² + ρgh₂ = Constant</strong>
             </div>
             <p style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 0 }}>

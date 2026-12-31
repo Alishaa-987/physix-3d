@@ -115,7 +115,7 @@ export class SolidsSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -144,7 +144,7 @@ export class SolidsSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.42);
     key.position.set(4.5, 7.5, 8.0);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
+    const rim = new THREE.DirectionalLight('#f4f1ec', 0.65);
     rim.position.set(-4.5, 3.0, 4.0);
     this.scene.add(rim);
 
@@ -186,8 +186,8 @@ export class SolidsSceneController {
       const n = 4;
       const step = 0.72;
       const offset = ((n - 1) * step) / 2;
-      const naMat = new THREE.MeshStandardMaterial({ color: '#5B1A03', roughness: 0.22, metalness: 0.35 });
-      const clMat = new THREE.MeshStandardMaterial({ color: '#FFC15C', roughness: 0.24, metalness: 0.28 });
+      const naMat = new THREE.MeshStandardMaterial({ color: '#37474f', roughness: 0.22, metalness: 0.35 });
+      const clMat = new THREE.MeshStandardMaterial({ color: '#cfd8dc', roughness: 0.24, metalness: 0.28 });
       const naGeo = new THREE.SphereGeometry(0.145, 22, 22);
       const clGeo = new THREE.SphereGeometry(0.19, 22, 22);
 
@@ -245,7 +245,7 @@ export class SolidsSceneController {
       const ucGeo = new THREE.BoxGeometry(step, step, step);
       const ucWire = new THREE.LineSegments(
         new THREE.EdgesGeometry(ucGeo),
-        new THREE.LineBasicMaterial({ color: '#d97706' }),
+        new THREE.LineBasicMaterial({ color: '#90a4ae' }),
       );
       ucWire.position.set(offset - step / 2, offset - step / 2, offset - step / 2);
       this.unitCellGroup.add(ucWire);
@@ -298,7 +298,7 @@ export class SolidsSceneController {
       }
     } else {
       // Polymeric Solid: Long intertwined monomer chains with an ordered crystallite bundle + tangled amorphous coils
-      const chainColors = ['#A44612', '#FFC15C', '#EE7022', '#5B1A03'];
+      const chainColors = ['#90a4ae', '#cfd8dc', '#90a4ae', '#37474f'];
       const beadGeo = new THREE.SphereGeometry(0.11, 16, 16);
 
       for (let c = 0; c < 4; c++) {
@@ -343,7 +343,7 @@ export class SolidsSceneController {
       // Dashed frame highlighting the aligned "Crystallite Region" inside the polymer
       const crysBox = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(1.05, 1.35, 0.95)),
-        new THREE.LineBasicMaterial({ color: '#A44612' }),
+        new THREE.LineBasicMaterial({ color: '#90a4ae' }),
       );
       this.unitCellGroup.add(crysBox);
     }

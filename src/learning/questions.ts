@@ -12,6 +12,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Glass structure', 'Which pattern fits glass?', ['Small groups with no repeating rows', 'Only straight chains', 'Long straight rows'], 0, 'Nearby particles have connections, but the same layout does not repeat across the sample.'],
     ['Polymer chains', 'What makes a polymer chain?', ['A single large atom', 'Loose grains', 'Many small units joined together'], 2, 'Repeating small units join end to end to form a long molecule.'],
     ['Ordering in polymers', 'Look at the coloured strands. What can happen in one polymer?', ['Every chain must be straight', 'Some sections line up and others bend', 'All the strands must be separate atoms'], 1, 'The straight patches and tangled patches can belong to the same material.'],
+    ['Thermal vibration', 'Before salt melts, what does heating mainly change?', ['The ions vibrate more around their fixed positions', 'The ions lose their charges', 'The repeating pattern becomes longer'], 0, 'Heating gives the ions more energy, so they vibrate more until the lattice can no longer hold together.'],
+    ['Classifying solids', 'Which observation is strongest evidence that a solid is crystalline?', ['Its particles form a repeating lattice', 'Its surface is shiny', 'It has a large mass'], 0, 'A crystal is identified by long-range repeating order, not by its colour, shine or mass.'],
   ],
   archimedes: [
     ['Buoyancy', 'Which way does the water push the block overall?', ['Up', 'Down', 'Only sideways'], 0, 'Water pushes harder at the bottom than at the top. The extra push is upward.'],
@@ -22,6 +24,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Neutral buoyancy', 'The block and water have the same density. What can the block do?', ['Shoot up', 'Stay fully underwater without moving', 'Always fall'], 1, 'The upward push equals the weight even with the whole block underwater.'],
     ['Density and sinking', 'Keep the size fixed and make the block denser than water. What happens?', ['It sinks', 'It rises', 'It becomes weightless'], 0, 'Even the whole block cannot push aside enough water to balance its weight.'],
     ['Support from the bottom', 'The block rests on the bottom. What helps the water hold it up?', ['The floor of the tank', 'The cup outside', 'Nothing'], 0, 'The floor pushes up too. Together the floor and water balance the weight.'],
+    ['Buoyant force calculation', 'A body displaces 0.2 m³ of water. What buoyant force acts on it?', ['196 N', '1,960 N', '19.6 N'], 1, 'Use Fᵦ = ρgV: 1,000 × 9.8 × 0.2 = 1,960 N.'],
+    ['Floating balance', 'When a block floats at rest, what is true about the displaced water?', ['Its weight is equal to the block’s weight', 'Its volume is always equal to the block’s full volume', 'It has no pressure'], 0, 'A floating block is in vertical balance, so the buoyant force, equal to displaced-water weight, matches its weight.'],
   ],
   bernoulli: [
     ['Pressure forces', 'What helps move water forward in the pipe?', ['Its colour', 'The pipe length alone', 'A push from higher pressure behind it'], 2, 'Pressure is a push on each bit of area. A difference in pressure can speed water up.'],
@@ -32,6 +36,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Height and flow rate', 'Lift the outlet without changing the flow rate or its width. What stays the same?', ['Outlet pressure', 'Outlet height', 'Outlet speed'], 2, 'The outlet still passes the same volume each second through the same area.'],
     ['Pressure and height', 'Lift the outlet by 1 metre at the same water speed. How much pressure does that cost?', ['9.8 kPa', '98 kPa', '1 kPa'], 0, 'Water density times gravity times height gives 9,800 pascals, or 9.8 kilopascals.'],
     ['Energy conservation', 'What stays constant along the flow in this ideal pipe?', ['Height alone', 'Total energy per unit volume', 'Speed alone'], 1, 'Add the energy from pressure, motion and height. The total stays the same because the model ignores friction.'],
+    ['Volume flow rate', 'A steady pipe carries 2 litres of water each second. What is the flow rate at a narrower section?', ['1 litre per second', '2 litres per second', '4 litres per second'], 1, 'For steady incompressible flow, water does not build up, so the same volume passes every section each second.'],
+    ['Speed energy', 'In a level pipe, the speed doubles. What happens to the kinetic-energy term per unit volume?', ['It doubles', 'It becomes four times larger', 'It becomes half as large'], 1, 'The kinetic term is ½ρv², so doubling speed makes it four times larger.'],
   ],
   venturi: [
     ['Measuring flow', 'What does this meter help us find?', ['The age of the pipe', 'How fast water flows', 'The water temperature'], 1, 'A difference in water levels helps us work out the flow speed.'],
@@ -42,6 +48,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Pressure at the throat', 'Why is the level lower above the throat?', ['Water is missing', 'The water pressure is lower', 'The pipe is higher'], 1, 'Faster water in the narrow section has less pressure to push water up the tube.'],
     ['Speed and level difference', 'Halve both speeds. How much of the gap remains?', ['One quarter', 'Half', 'All of it'], 0, 'The gap depends on the speeds squared. Halving both leaves one quarter of the gap.'],
     ['Comparing flow rates', 'In this same meter, the gap gets bigger. What does that tell you?', ['The tank is empty', 'Flow has stopped', 'Flow is faster'], 2, 'Faster flow makes the pressure difference larger. That moves the two levels farther apart.'],
+    ['Continuity in the throat', 'If the throat area is one quarter of the inlet area, how must its speed compare?', ['It is one quarter as fast', 'It is four times as fast', 'It is the same speed'], 1, 'A₁v₁ = A₂v₂. With one quarter of the area, the speed must be four times larger.'],
+    ['Reading pressure', 'Which point represents the lowest pressure in a horizontal Venturi meter?', ['The wide inlet', 'The narrow throat', 'Both points have zero pressure'], 1, 'The throat has the greatest speed, so Bernoulli’s equation gives it the lowest static pressure.'],
   ],
   torricelli: [
     ['Water pressure', 'What pushes water out of the hole?', ['Pressure from water above the hole', 'The colour of the tank', 'The air outside alone'], 0, 'Inside the tank the water above the hole adds pressure. Outside there is only air pressure.'],
@@ -52,6 +60,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Time in the air', 'Lift the hole without raising the surface. How does the time in the air change?', ['It gets shorter', 'It gets longer', 'It stays the same'], 1, 'The water now has farther to fall.'],
     ['Matching ranges', 'With water at 3 m, compare holes at 1 m and 2 m. Which jet goes farther?', ['The lower one', 'The higher one', 'They reach the same spot'], 2, 'The lower jet is faster, but the higher one falls for longer. Here those effects balance.'],
     ['Maximum range', 'Water reaches 3 m. Where should you put the hole for the longest reach?', ['1.5 m above the floor', 'At the surface', 'At the floor'], 0, 'Halfway up gives the best balance between speed and time in the air.'],
+    ['Torricelli condition', 'Which height belongs in v = √(2gh) for an open tank?', ['The tank width', 'The vertical depth from the surface to the hole', 'The height of the table'], 1, 'The pressure head is the vertical distance h between the free surface and the opening.'],
+    ['Jet range factors', 'Why can a higher hole sometimes reach farther even though its exit speed is lower?', ['It has more time to fall', 'Gravity is weaker there', 'The water has no pressure'], 0, 'A higher opening gives the jet a longer fall time, which can balance its lower horizontal speed.'],
   ],
   searle: [
     ['Wire stiffness', 'What are we trying to find out about this wire?', ['Its colour', 'How hot it gets', 'How hard it is to stretch'], 2, 'We compare the pulling force with the change in length to find how stiff the material is.'],
@@ -62,6 +72,8 @@ export const questions: Record<ExperimentId, Question[]> = {
     ['Stretch under load', 'Why does the level tilt when you add a disc?', ['The right wire stretches', 'The left wire gets shorter', 'The bubble gets heavier'], 0, 'The extra load pulls the right frame down and moves the bubble.'],
     ['Change in length', 'The reading goes from 0.36 mm to 0.72 mm. How much did the wire stretch?', ['1.08 mm', '0.36 mm', '0.72 mm'], 1, 'Subtract the first reading from the second after centring the bubble both times.'],
     ['Elastic behaviour', 'One disc stretches this wire by 0.36 mm. What do two discs give in the same elastic range?', ['No change', '0.18 mm', 'About 0.72 mm'], 2, 'With the same wire in this range, twice the added pull gives twice the extension.'],
+    ['Young’s modulus', 'What does Young’s modulus compare?', ['Tensile stress with tensile strain', 'Mass with temperature', 'Volume with pressure only'], 0, 'Young’s modulus is stress divided by strain in the linear elastic region.'],
+    ['Proportional limit', 'Why should the wire stay within its elastic range during the test?', ['The wire returns and extension stays proportional to load', 'The wire becomes weightless', 'The micrometer stops reading'], 0, 'Within the elastic range, removing the load returns the wire and the extension follows the load predictably.'],
   ],
 };
 
@@ -76,6 +88,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['Are the particles in a piece of glass completely disconnected?', ['Yes, they are free gas particles', 'No, they form a perfect repeating grid', 'No, neighbours are linked without a repeating grid'], 2, 'Particles can be linked locally even when distant groups have different arrangements.'],
     ['You trace a single long strand in the model. What holds it together?', ['Links between repeating units', 'Air trapped between atoms', 'Separate unconnected crystals'], 0, 'The units are bonded end to end to form one large molecule.'],
     ['Two short stretches of a chain line up. What can the rest of that chain do?', ['It must vanish', 'It must stay straight', 'It can curve into a tangle'], 2, 'A chain can run through both ordered and tangled regions of a polymer.'],
+    ['A crystal is heated below its melting point. What happens to its particles?', ['They vibrate more but remain near their lattice sites', 'They stop moving', 'They become separate gas atoms'], 0, 'Heating increases vibration before melting destroys the long-range order.'],
+    ['Which property alone cannot prove that a solid is crystalline?', ['A repeating lattice', 'A regular diffraction pattern', 'A shiny outside surface'], 2, 'Surface appearance is not the internal structural test for crystallinity.'],
   ],
   archimedes: [
     ['Which face of a submerged block feels more water pressure?', ['The top', 'The bottom', 'Both feel the same'], 1, 'The bottom is deeper. The extra pressure there gives the block an upward push.'],
@@ -86,6 +100,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['A fully submerged block stays where you release it without touching the tank. How do the forces compare?', ['They balance', 'Weight is larger', 'Water pushes harder'], 0, 'When weight and the upward push balance, the block can stay at rest in the water.'],
     ['A 1,500 kg/m³ block is held just below the surface of water. Why does it drop when released?', ['Water stops pushing', 'It has no volume', 'It weighs more than the water it displaces'], 2, 'The block is denser. Even when fully submerged, it weighs more than the same volume of water.'],
     ['A heavy block rests on the tank floor. What happens to the upward push from the floor if the block gets heavier at the same size?', ['It decreases', 'It increases', 'It stays the same'], 1, 'The displaced volume stays the same. The floor supports the extra weight.'],
+    ['A body displaces 0.2 m³ of water. What formula gives its buoyant force?', ['ρgV', 'mg/V', 'ρ/Vg'], 0, 'Archimedes’ principle gives the weight of displaced fluid, ρgV.'],
+    ['A floating block becomes heavier without changing its material density. What must happen to its submerged volume?', ['It decreases', 'It increases', 'It becomes zero'], 1, 'More weight requires a larger buoyant force, so more of the block must displace water.'],
   ],
   bernoulli: [
     ['The pressure behind a small slice of water is higher than in front. Which way is the net pressure force in a straight pipe?', ['Forwards', 'Backwards', 'There is no push'], 0, 'The larger push from behind wins over the smaller push from in front.'],
@@ -96,6 +112,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['Lower the outlet and keep its area and the flow rate fixed. What happens to the exit speed?', ['It stays the same', 'It doubles', 'It falls'], 0, 'Speed is flow rate divided by area. Neither has changed.'],
     ['Raise the outlet by half a metre at the same water speed. How much pressure is lost?', ['9.8 kPa', '4.9 kPa', '49 kPa'], 1, 'A one metre rise costs about 9.8 kPa in water. Half the rise costs half as much.'],
     ['Water speeds up and climbs. Where does the extra energy for both changes come from?', ['Extra water entering halfway', 'Friction', 'A drop in pressure'], 2, 'The ideal flow keeps the same total energy per volume. The pressure contribution falls as the others rise.'],
+    ['If the cross-sectional area is doubled while flow rate stays fixed, what happens to speed?', ['It doubles', 'It halves', 'It stays fixed'], 1, 'From Q = Av, doubling A requires v to become half as large.'],
+    ['Which term represents gravitational potential energy per unit volume?', ['P', '½ρv²', 'ρgh'], 2, 'The term ρgh accounts for the fluid’s height in Bernoulli’s equation.'],
   ],
   venturi: [
     ['Which measurement lets this meter estimate flow speed?', ['Water colour', 'The length of the table', 'The difference between the two levels'], 2, 'The levels show the pressure difference between two widths of the pipe. That difference depends on speed.'],
@@ -106,6 +124,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['Widen the throat with the inlet speed fixed. Why does the level above the throat rise?', ['The water weighs less', 'Gravity stops', 'Slower water there has higher pressure'], 2, 'A wider throat lets the water slow down. More pressure is then available to push water up its tube.'],
     ['Double the inlet speed without changing the pipe. How much does the gap grow?', ['It doubles', 'It becomes four times as large', 'It stays the same'], 1, 'Both speeds double. The difference of their squares becomes four times as large, and so does the gap.'],
     ['In the same meter, the gap shrinks. What has changed?', ['The flow has slowed', 'The flow is faster', 'Nothing about the flow'], 0, 'A smaller speed gives a smaller pressure difference between the same two openings.'],
+    ['The throat radius is halved. What happens to the throat area?', ['It is halved', 'It is one quarter', 'It doubles'], 1, 'Circular area is proportional to radius squared, so half the radius leaves one quarter of the area.'],
+    ['Why can the two upright tubes show the pressure difference?', ['Their height difference measures pressure head', 'They add water to the pipe', 'They remove gravity'], 0, 'For the same liquid, a difference in column height represents a difference in pressure.'],
   ],
   torricelli: [
     ['The hole stays in place. What increases the pressure inside it?', ['Lowering the surface', 'Adding more water above it', 'Making the tank wider at the same depth'], 1, 'More depth means more water pressing down above the hole.'],
@@ -116,6 +136,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['Move the hole closer to the floor. What happens to the time each drop takes to land?', ['It doubles', 'It stays the same', 'It gets shorter'], 2, 'The drop has a shorter distance to fall under gravity.'],
     ['Water reaches 3 m. Which other hole matches the reach of a hole 0.5 m above the floor?', ['2.5 m', '1.5 m', '1 m'], 0, 'At 2.5 m the fall height and water depth have swapped places. Their product and the range are unchanged.'],
     ['Water reaches 2 m. Which hole gives the greatest reach?', ['0.5 m', '1 m', '1.75 m'], 1, 'At 1 m the hole is halfway up. This gives the best combination of exit speed and time to fall.'],
+    ['Which height is used in Torricelli’s equation?', ['The tank width', 'The vertical depth from the surface to the hole', 'The height of the table'], 1, 'The pressure head is the vertical distance between the free surface and the opening.'],
+    ['Why can a higher hole sometimes reach farther than a lower one?', ['It has more time to fall', 'Gravity is weaker there', 'The water has no pressure'], 0, 'A higher opening gives the jet a longer fall time, which can balance its lower horizontal speed.'],
   ],
   searle: [
     ['Two equal-sized wires carry the same load. Which material is stiffer?', ['The one that stretches less', 'The one that stretches more', 'The shinier one'], 0, 'A stiffer material stretches less for the same pull when both wires have the same length and thickness.'],
@@ -126,6 +148,8 @@ const recallQuestions: Record<ExperimentId, RecallQuestion[]> = {
     ['Remove the added disc without turning the screw. What does the stretched wire do in its elastic range?', ['It stretches farther', 'It shortens again', 'It breaks'], 1, 'Taking the extra pull away lets the elastic wire return towards its original length.'],
     ['The centred reading was 0.00 mm and is now 0.72 mm. How much length was added?', ['0.72 mm', '1.44 mm', '0.36 mm'], 0, 'Subtract the original reading from the new one. The difference is 0.72 mm.'],
     ['Two discs stretch this wire by 0.72 mm. Remove one. What stretch remains in the elastic range?', ['0.72 mm', '0.36 mm', '1.44 mm'], 1, 'Halving the added load halves the extension as long as the wire stays in its elastic range.'],
+    ['What does Young’s modulus compare?', ['Tensile stress with tensile strain', 'Mass with temperature', 'Volume with pressure only'], 0, 'Young’s modulus is stress divided by strain in the linear elastic region.'],
+    ['Why should the wire stay within its elastic range during the test?', ['The wire returns and extension stays proportional to load', 'The wire becomes weightless', 'The micrometer stops reading'], 0, 'Within the elastic range, removing the load returns the wire and the extension follows the load predictably.'],
   ],
 };
 

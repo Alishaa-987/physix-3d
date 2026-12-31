@@ -14,8 +14,8 @@ export const FLUID_PRESETS: Record<FluidId, FluidPreset> = {
     id: 'water',
     name: 'Ideal Water',
     densityKgM3: 1000,
-    colorHex: '#EE7022',
-    highlightHex: '#FFC15C',
+    colorHex: '#90a4ae',
+    highlightHex: '#cfd8dc',
     note: 'Standard textbook fluid (ρ = 1000 kg/m³)',
   },
   oil: {

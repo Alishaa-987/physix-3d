@@ -32,7 +32,7 @@ export const ScrewGaugeModal: React.FC<ScrewGaugeModalProps> = ({
           at three positions in mutually perpendicular directions and apply the Zero Correction:
         </p>
 
-        <svg viewBox="0 0 460 150" style={{ width: '100%', background: '#faf7f0', borderRadius: 12, border: '1px solid var(--border)' }}>
+        <svg viewBox="0 0 460 150" style={{ width: '100%', background: 'var(--sheet)', borderRadius: 12, border: '1px solid var(--border)' }}>
           {/* Sleeve / Pitch scale */}
           <rect x="40" y="45" width="180" height="60" rx="4" fill="#d9dfe6" stroke="#5b646e" strokeWidth="2" />
           {/* Datum line */}
@@ -94,7 +94,7 @@ export const ScrewGaugeModal: React.FC<ScrewGaugeModalProps> = ({
           <text x="24" y="132" fontSize="10" textAnchor="middle" fill="#5d5649" fontWeight="600">
             Wire Ø
           </text>
-          <text x="355" y="64" fontSize="11" fontFamily="Inter" fill="#5d5649" fontWeight="600">
+          <text x="355" y="64" fontSize="11" fontFamily="Segoe UI Variable, Avenir Next, sans-serif" fill="#5d5649" fontWeight="600">
             Least Count = 0.01 mm
           </text>
           <text x="355" y="84" fontSize="12" fontFamily="JetBrains Mono" fill="#1e1b16" fontWeight="700">

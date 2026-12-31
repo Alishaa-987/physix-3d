@@ -329,7 +329,7 @@ export function createPitchScaleTexture(): THREE.CanvasTexture {
 
   ctx.save();
   ctx.fillStyle = '#332917';
-  ctx.font = 'bold 26px Inter, sans-serif';
+  ctx.font = 'bold 26px "Segoe UI Variable", "Avenir Next", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('mm', w * 0.24, topY + 26);
   ctx.restore();
@@ -451,7 +451,7 @@ export function createMeterRuleTexture(): THREE.CanvasTexture {
       ctx.fillText(cm.toString(), 88, y + 1);
     }
   }
-  ctx.font = 'bold 28px Inter, sans-serif';
+  ctx.font = 'bold 28px "Segoe UI Variable", "Avenir Next", sans-serif';
   ctx.fillText('cm', 175, pad + 18);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -482,7 +482,7 @@ export function createWeightLabelTexture(label: string): THREE.CanvasTexture {
   }
 
   ctx.fillStyle = 'rgba(32,24,8,0.78)';
-  ctx.font = 'bold 64px Inter, sans-serif';
+  ctx.font = 'bold 64px "Segoe UI Variable", "Avenir Next", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, size / 2, size * 0.76);

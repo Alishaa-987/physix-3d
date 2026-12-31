@@ -129,7 +129,7 @@ export class ArchimedesSceneController {
 
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#FFF4D2');
+    this.scene.background = new THREE.Color('#f4f1ec');
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -170,7 +170,7 @@ export class ArchimedesSceneController {
     const key = new THREE.DirectionalLight('#ffffff', 1.38);
     key.position.set(4.5, 8.2, 7.8);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#FFF4D2', 0.65);
+    const rim = new THREE.DirectionalLight('#f4f1ec', 0.65);
     rim.position.set(-4.8, 3.8, 3.0);
     this.scene.add(rim);
   }
@@ -187,7 +187,7 @@ export class ArchimedesSceneController {
     this.scene.add(tableLine);
 
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#FFF4D2',
+      color: '#f4f1ec',
       roughness: 0.05,
       metalness: 0.0,
       transparent: true,
@@ -253,7 +253,7 @@ export class ArchimedesSceneController {
     const tankGeo = new THREE.BoxGeometry(this.TANK_W, this.TANK_H, this.TANK_D);
     const tankEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(tankGeo),
-      new THREE.LineBasicMaterial({ color: '#5B1A03' }),
+      new THREE.LineBasicMaterial({ color: '#37474f' }),
     );
     tankEdges.position.set(this.TANK_X, this.FLOOR_Y + this.TANK_H / 2, 0);
     tankEdges.userData.part = 'tank';
@@ -319,7 +319,7 @@ export class ArchimedesSceneController {
     this.objMesh.add(
       new THREE.LineSegments(
         new THREE.EdgesGeometry(objGeo),
-        new THREE.LineBasicMaterial({ color: '#5B1A03', transparent: true, opacity: 0.5 }),
+        new THREE.LineBasicMaterial({ color: '#37474f', transparent: true, opacity: 0.5 }),
       ),
     );
     this.objMesh.position.set(this.TANK_X, this.WATER_SURFACE_Y, 0);
@@ -497,7 +497,7 @@ export class ArchimedesSceneController {
     this.beakerWaterMesh.position.y = this.SCALE_TOP_Y + 0.025 + fillH / 2;
     this.updateScaleLCD(this.result.displacedMassGrams * (this.displayBeakerFill / Math.max(0.001, this.result.displacedVolumeLiters)));
 
-    // Exact textbook center-of-gravity force arrows (W down, Fᵦ up)
+    // Exact textbook center-of-gravity force arrows (W down, F? up)
     while (this.vectorGroup.children.length > 0) this.vectorGroup.remove(this.vectorGroup.children[0]);
     if (this.options.showVectors) {
       const s = 0.032;
@@ -544,13 +544,13 @@ export class ArchimedesSceneController {
           },
           {
             id: 'fb',
-            label: 'Fᵦ',
+            label: 'F?',
             pos: new THREE.Vector3(this.TANK_X + 0.28, this.displayObjCenterY + 0.56, 0.48),
             tone: 'energy',
           },
           {
             id: 'vdisp',
-            label: 'Vᵈⁱˢᵖ',
+            label: 'V????',
             pos: new THREE.Vector3(this.BEAKER_X, this.SCALE_TOP_Y + 1.24, 0.14),
             tone: 'packet',
           },

@@ -29,7 +29,8 @@ export function Walkthrough({ id, host, onTry }: Props) {
   const [error, setError] = useState(false);
   const index = Math.max(0, steps.filter(s => s.start <= time).length - 1);
   const step = steps[index];
-  const title = lessonFor(id).title;
+  const lesson = lessonFor(id);
+  const title = lesson.title;
   const base = '/walkthroughs/' + id;
   const src = base + (urdu ? '-ur' : '');
 
@@ -108,6 +109,11 @@ export function Walkthrough({ id, host, onTry }: Props) {
         <article aria-live="polite">
           <h2>{step.title}</h2>
           <div className="step-reading">{step.reading}</div>
+          <details className="walkthrough-theory">
+            <summary>Textbook connection</summary>
+            <p><strong>{lesson.principle}</strong></p>
+            <p>{lesson.explanation}</p>
+          </details>
           <div className="story" lang={urdu ? 'ur-Latn' : 'en'}>
             <p>{urdu ? step.roman : step.caption}</p>
           </div>

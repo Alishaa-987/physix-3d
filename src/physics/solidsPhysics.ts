@@ -26,7 +26,7 @@ export const SOLID_CLASSES: Record<SolidClassId, SolidClassSpec> = {
     meltingEndC: 801,
     unitCellNote: 'Repeating Unit Cell (a = 0.564 nm)',
     isotropy: 'Anisotropic (cleavage planes)',
-    accentHex: '#5B1A03',
+    accentHex: '#37474f',
   },
   amorphous: {
     id: 'amorphous',
@@ -52,7 +52,7 @@ export const SOLID_CLASSES: Record<SolidClassId, SolidClassSpec> = {
     meltingEndC: 185,
     unitCellNote: 'Long monomer chains [–CH₂–CH₂–]ₙ',
     isotropy: 'Semi-crystalline / Elastic',
-    accentHex: '#A44612',
+    accentHex: '#90a4ae',
   },
 };
 
