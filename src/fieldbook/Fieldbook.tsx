@@ -11,6 +11,7 @@ import type { ExperimentId } from '../components/ExperimentSwitcher';
 import { TextbookReader } from '../components/textbook/TextbookReader';
 import { bookChapters } from './bookChapters';
 import { Prototype } from '../prototype/Prototype';
+import { DerivationStudio } from '../derivations/DerivationStudio';
 
 const Simulation = lazy(() => import('../App'));
 const FallbackQuiz = lazy(() => import('../learning/Challenge').then(m => ({ default: m.Challenge })));
@@ -18,6 +19,7 @@ const pages = [
   ['/', 'Home'],
   ['/experiments', 'Experiments'],
   ['/theory', 'Theory'],
+  ['/derivations', 'Derivations'],
   ['/textbook', 'Textbook'],
 ] as const;
 
@@ -119,14 +121,33 @@ function Colophon() {
   </footer>;
 }
 
-class WebGLBoundary extends Component<{topic: Lesson; children: ReactNode}, {error: boolean}> {
-  state = {error: false};
-  static getDerivedStateFromError() { return {error: true}; }
+type WebGLBoundaryState = { error: Error | null };
+
+class WebGLBoundary extends Component<{topic: Lesson; children: ReactNode}, WebGLBoundaryState> {
+  state: WebGLBoundaryState = {error: null};
+  static getDerivedStateFromError(error: unknown): WebGLBoundaryState {
+    return {error: error instanceof Error ? error : new Error(String(error))};
+  }
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Keep the recovery screen friendly, but leave a useful diagnostic in DevTools.
+    console.error('[Physix 3D] lab failed to initialise', error, info.componentStack);
+  }
   render() {
     if (!this.state.error) return this.props.children;
+    const message = this.state.error.message || 'Unknown startup error';
+    const webglFailure = /webgl|graphics context|webglrenderer|error creating webgl/i.test(message);
     return <div className="lab-recovery margin">
-      <h1>The 3D model could not open</h1>
-      <p>Enable WebGL and reload to use the model. You can still answer the questions below.</p>
+      <h1>{webglFailure ? 'The 3D model could not open' : 'The experiment could not open'}</h1>
+      <p>{webglFailure
+        ? 'Your browser did not provide a WebGL graphics context. Turn on hardware acceleration, close remote-desktop mode, then reload this page.'
+        : 'The experiment hit a startup error. Reload once; if it returns, open the technical details below and share that message.'}</p>
+      <div className="lab-recovery-actions">
+        <button type="button" className="study-action" onClick={() => window.location.reload()}>Reload experiment</button>
+        <details open>
+          <summary>Technical details</summary>
+          <pre>{this.state.error.name}: {message}{this.state.error.stack && `\n\n${this.state.error.stack}`}</pre>
+        </details>
+      </div>
       <Suspense fallback={<p>Loading questions…</p>}><FallbackQuiz id={this.props.topic.slug}/></Suspense>
     </div>;
   }
@@ -224,6 +245,7 @@ export function Fieldbook() {
   switch (path) {
     case '/experiments': view = <Index {...shelf}/>; break;
     case '/theory': view = <Theory topic={topic} />; break;
+    case '/derivations': view = <DerivationStudio />; break;
     case '/textbook': view = <TextbookReader startPage={Number(url.searchParams.get('page')) || 1} />; break;
     case '/practice': view = <Practice/>; break;
     case '/notebook': view = <Notebook {...shelf} topic={topic}/>; break;

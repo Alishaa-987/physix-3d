@@ -212,6 +212,9 @@ export class VenturiSceneController {
   private tracers: Array<{ mesh: THREE.Mesh; s: number; radialFrac: number; angle: number }> = [];
 
   private lastTime = performance.now();
+  private highlightLight!: THREE.PointLight;
+  private highlightRing!: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
+  private highlightUntil = 0;
   private cameraLerp = {
     active: false,
     pos: CAMERA_PRESETS.textbook.pos.clone(),
@@ -246,6 +249,15 @@ export class VenturiSceneController {
     // Clean bright textbook paper backdrop
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#f4f1ec');
+    this.highlightLight = new THREE.PointLight('#90a4ae', 0, 3.4, 2);
+    this.highlightLight.position.set(this.WIDE_TAP_X, PIPE_Y, 0.65);
+    this.scene.add(this.highlightLight);
+    this.highlightRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.022, 12, 48),
+      new THREE.MeshBasicMaterial({ color: '#90a4ae', transparent: true, opacity: 0, depthWrite: false }),
+    );
+    this.highlightRing.rotation.y = Math.PI / 2;
+    this.scene.add(this.highlightRing);
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -606,6 +618,29 @@ export class VenturiSceneController {
     this.cameraLerp.active = true;
   }
 
+  /** Optional derivation hook: pulse the inlet or throat without touching React state. */
+  public highlightPart(partId: string, durationMs: number): void {
+    const positions: Record<string, [number, number, number]> = {
+      inlet: [this.WIDE_TAP_X, PIPE_Y + 0.18, 0.65],
+      throat: [this.THROAT_TAP_X, PIPE_Y + 0.12, 0.65],
+      'pressure-inlet': [this.WIDE_TAP_X, PIPE_Y + 1.25, 0.65],
+      'pressure-throat': [this.THROAT_TAP_X, PIPE_Y + 1.25, 0.65],
+    };
+    const position = positions[partId];
+    if (!position) return;
+    this.highlightLight.position.set(...position);
+    this.highlightRing.position.set(position[0], PIPE_Y, 0.1);
+    this.highlightRing.scale.setScalar(partId === 'inlet' ? 1.18 : 0.82);
+    this.highlightUntil = performance.now() + Math.max(120, durationMs);
+  }
+
+  /** Move the camera to the apparatus zone that supplies the current term. */
+  public focusPart(partId: string, _durationMs: number): void {
+    if (partId === 'throat' || partId === 'pressure-throat') this.setCameraPreset('throat');
+    else if (partId === 'inlet' || partId === 'pressure-inlet') this.setCameraPreset('textbook');
+    else this.setCameraPreset('textbook');
+  }
+
   public update(config: VenturiConfig, options: VenturiVisualOptions): void {
     const geomDirty =
       config.r2Cm !== this.config.r2Cm ||
@@ -637,6 +672,12 @@ export class VenturiSceneController {
       if (this.camera.position.distanceTo(this.cameraLerp.pos) < 0.01) this.cameraLerp.active = false;
     }
     this.controls.update();
+
+    const highlightRemaining = this.highlightUntil - now;
+    const pulse = highlightRemaining > 0 ? 0.62 + Math.sin(now * 0.018) * 0.38 : 0;
+    this.highlightLight.intensity = 1.45 * pulse;
+    this.highlightRing.material.opacity = highlightRemaining > 0 ? 0.2 + pulse * 0.62 : 0;
+    if (highlightRemaining > 0) this.highlightRing.scale.multiplyScalar(0.999 + pulse * 0.001);
 
     const totalS = PIPE_X_HALF * 2;
     const { rWide } = this.getRadii();

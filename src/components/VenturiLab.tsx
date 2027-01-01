@@ -1,7 +1,7 @@
 import { throatNote } from '../learning/results';
 import { LabDesk } from '../learning/LabDesk';
 import { Parameter, LiveNote } from '../learning/Controls';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   Tag,
   X,
 } from 'lucide-react';
+import { DerivationOverlay } from './DerivationOverlay';
 import {
   VENTURI_FLUIDS,
   type VenturiConfig,
@@ -25,6 +26,8 @@ import {
   VenturiSceneController,
 } from '../three/buildVenturiScene';
 import { type ExperimentId, ExperimentSwitcher } from './ExperimentSwitcher';
+import { buildDerivationSteps as buildVenturiDerivationSteps } from '../physics/derivations/venturi';
+import { LabMode } from '../learning/mode';
 
 const DEFAULT_CONFIG: VenturiConfig = {
   fluidId: 'water',
@@ -41,19 +44,27 @@ interface VenturiLabProps {
 export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const ctrlRef = useRef<VenturiSceneController | null>(null);
-
+  const { mode } = useContext(LabMode);
   const [config, setConfig] = useState<VenturiConfig>(DEFAULT_CONFIG);
 
   const [showLabels, setShowLabels] = useState(false);
   const [showVectors, setShowVectors] = useState(true);
   const [activeCam, setActiveCam] = useState<VenturiCameraPreset>('textbook');
   const [mobileOpen, setMobileOpen] = useState(true);
+  // Derivations now live in the standalone Derivation Studio route. Keep the
+  // old panel disabled so an existing session never changes its lab layout.
   const [showDerivation, setShowDerivation] = useState(false);
   const [labels, setLabels] = useState<VenturiProjectedLabel[]>([]);
   const [promptIdx, setPromptIdx] = useState(0);
 
   const res = useMemo(() => computeVenturi(config), [config]);
-
+  const derivationSteps = useMemo(() => buildVenturiDerivationSteps(config, res), [config, res]);
+  const derivationTrigger = useMemo(() => JSON.stringify(config), [config]);
+  const handleDerivationTerm = useCallback((termId: string) => {
+    const target = termId === 'p1' || termId === 'ke1' || termId === 'pe1' ? 'inlet' : 'throat';
+    ctrlRef.current?.highlightPart(target, 520);
+    ctrlRef.current?.focusPart(target, 520);
+  }, []);
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
@@ -172,15 +183,6 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
             >
               <Tag size={15} />
               <span className="hide-sm">Labels</span>
-            </button>
-            <button
-              type="button"
-              className="icon-pill"
-              onClick={() => setShowDerivation(true)}
-              title="Venturi Relation Derivation"
-            >
-              <BookOpen size={15} />
-              <span className="hide-sm">Derivation</span>
             </button>
           </div>
         </div>
@@ -364,15 +366,9 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
         </div>
       </aside>
 
-      {showDerivation && (
-        <div className="modal-backdrop" onClick={() => setShowDerivation(false)}>
-          <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head">
-              <h2>Venturi Relation (Horizontal Pipe)</h2>
-              <button type="button" className="icon-pill" onClick={() => setShowDerivation(false)}>
-                <X size={16} />
-              </button>
-            </div>
+      {false && (
+        <div className="modal-backdrop">
+          <div className="modal-sheet">
             <p style={{ fontSize: 13, lineHeight: 1.55, marginTop: 0 }}>
               In a horizontal Venturi meter, both the wide section and narrow throat lie at the
               same height (<strong>h₁ = h₂</strong>), so gravitational terms cancel out of
@@ -390,6 +386,40 @@ export const VenturiLab: React.FC<VenturiLabProps> = ({ onSwitchExperiment }) =>
           </div>
         </div>
       )}
+      <DerivationOverlay
+        isOpen={showDerivation}
+        steps={derivationSteps}
+        triggerKey={derivationTrigger}
+        title="Bernoulli relation / Venturi tube"
+        intro="A Venturi tube has a wide entrance and a narrow throat. We will compare the energy at the entrance with the energy at the throat."
+        setupEquation="A_1v_1 = A_2v_2"
+        setupText="The same amount of water must pass each section every second. If the area gets smaller, the water has to move faster."
+        liveControls={<div className="derivation-control-grid">
+          <label>
+            Inlet speed <output>{config.v1Ms.toFixed(1)} m/s</output>
+            <input type="range" min="0.4" max="3.2" step="0.1" value={config.v1Ms}
+              onChange={event => {
+                const v1Ms = event.currentTarget.valueAsNumber;
+                setConfig(current => ({ ...current, v1Ms }));
+              }} />
+          </label>
+          <label>
+            Throat radius <output>{config.r2Cm.toFixed(1)} cm</output>
+            <input type="range" min="1.8" max="4.3" step="0.1" value={config.r2Cm}
+              onChange={event => {
+                const r2Cm = event.currentTarget.valueAsNumber;
+                setConfig(current => ({ ...current, r2Cm }));
+              }} />
+          </label>
+        </div>}
+        summary={{
+          assumptions: ['The pipe is horizontal.', 'The fluid is steady and incompressible.', 'There is no meaningful friction loss in this model.'],
+          finalFormula: 'P₁ + ½ρv₁² + ρgh₁ = P₂ + ½ρv₂² + ρgh₂',
+          whatChanges: 'A smaller throat area makes the water move faster, so its pressure becomes smaller.',
+        }}
+        onClose={() => setShowDerivation(false)}
+        onActiveTermChange={handleDerivationTerm}
+      />
     </LabDesk>
   );
 };

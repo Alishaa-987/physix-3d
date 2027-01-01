@@ -137,7 +137,12 @@ const units: Record<string,string> = {
 };
 
 export function comparison(id: ExperimentId, item: {index:number; recall:boolean}) {
-  const pair = (item.recall && retests[id]?.[item.index]) || pairs[id]?.[item.index] || pairs[id]?.[0];
+  const candidate = (item.recall && retests[id]?.[item.index]) || pairs[id]?.[item.index] || pairs[id]?.[0];
+  // Journals can outlive a question-set update. Never let an old malformed
+  // preset crash the whole 3D lab; fall back to the first valid comparison.
+  const pair = Array.isArray(candidate) && candidate.length === 3
+    ? candidate
+    : pairs[id]?.find(value => Array.isArray(value) && value.length === 3);
   if (!pair) return null;
   const [title, first, second] = pair;
   const fields = Object.keys(first).filter(key => first[key] !== second[key]);

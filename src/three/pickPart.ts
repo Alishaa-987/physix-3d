@@ -4,6 +4,8 @@ export interface Inspectable {
   clearAnchor(): void;
   partAnchor(key: string): { x: number; y: number } | undefined;
   pickPart(x: number, y: number): string | undefined;
+  highlightPart?(partId: string, durationMs: number): void;
+  focusPart?(partId: string, durationMs: number): void;
 }
 
 /** Coordinates are relative to the displayed canvas, independent of pixel ratio. */

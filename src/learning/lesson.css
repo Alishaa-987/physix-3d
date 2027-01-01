@@ -5,6 +5,11 @@
 }
 .before-lab figure { margin: 0; text-align: center; }
 .lab-recovery { padding-block:24px; }
+.lab-recovery-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; margin:18px 0 24px; }
+.lab-recovery-actions .study-action { width:auto; border:0; background:var(--umber); color:var(--sheet); padding:10px 15px; border-radius:3px; cursor:pointer; font:600 14px/1 var(--body); }
+.lab-recovery-actions details { max-width:min(100%, 700px); }
+.lab-recovery-actions summary { cursor:pointer; font-weight:600; }
+.lab-recovery-actions pre { max-width:100%; overflow:auto; margin:8px 0 0; padding:10px; border:1px solid var(--hairline); background:rgb(55 71 79 / .06); font:12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; white-space:pre-wrap; }
 .workroom .lab-recovery .side-panel { height:auto; width:min(100%,720px); }
 .before-lab .specimen { width: 88%; max-width: 420px; margin: auto; }
 .before-lab figcaption { font: italic 600 22px var(--display-face); margin-top: 14px; }

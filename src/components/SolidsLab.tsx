@@ -1,7 +1,7 @@
 import { sampleNote } from '../learning/results';
 import { LabDesk } from '../learning/LabDesk';
 import { Parameter, LiveNote } from '../learning/Controls';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -122,6 +122,18 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
   const curvePath = res.heatingCurve
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${sx(pt.heatQ).toFixed(1)} ${sy(pt.tempC).toFixed(1)}`)
     .join(' ');
+  const curvePathRef = useRef<SVGPathElement | null>(null);
+  const [curveLength, setCurveLength] = useState(1);
+  const currentCurvePoint = useMemo(() => {
+    return res.heatingCurve.reduce((closest, point) =>
+      Math.abs(point.tempC - config.temperatureC) < Math.abs(closest.tempC - config.temperatureC) ? point : closest,
+    res.heatingCurve[0] ?? { heatQ: 0, tempC: config.temperatureC });
+  }, [res.heatingCurve, config.temperatureC]);
+
+  useLayoutEffect(() => {
+    const path = curvePathRef.current;
+    if (path) setCurveLength(Math.max(1, path.getTotalLength()));
+  }, [curvePath]);
 
   const controls = {
     materials: <div className="mat-pills" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 8 }}>
@@ -322,7 +334,29 @@ export const SolidsLab: React.FC<SolidsLabProps> = ({ onSwitchExperiment }) => {
             {/* Textbook Heating Curve SVG */}
             <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 6 }}>
               <rect x={padL} y={padT} width={plotW} height={plotH} fill="#fcfaf5" stroke="rgba(58,45,24,0.16)" />
-              <path d={curvePath} fill="none" stroke={res.spec.accentHex} strokeWidth="2.4" />
+              <path d={curvePath} fill="none" stroke={res.spec.accentHex} strokeWidth="2.4" opacity=".2" />
+              <path
+                ref={curvePathRef}
+                d={curvePath}
+                fill="none"
+                stroke={res.spec.accentHex}
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeDasharray={curveLength}
+                strokeDashoffset={curveLength * (1 - currentCurvePoint.heatQ)}
+                className="heating-curve-active"
+                style={{ transition: 'stroke-dashoffset 180ms cubic-bezier(.2,.7,.23,1)' }}
+              />
+              <circle
+                cx={sx(currentCurvePoint.heatQ)}
+                cy={sy(currentCurvePoint.tempC)}
+                r="4.5"
+                fill={res.spec.accentHex}
+                stroke="#f4f1ec"
+                strokeWidth="2"
+                className="heating-curve-dot"
+                style={{ transition: 'cx 180ms ease, cy 180ms ease' }}
+              />
               {/* Current temperature horizontal line */}
               <line
                 x1={padL}

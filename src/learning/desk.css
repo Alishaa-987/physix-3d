@@ -113,6 +113,11 @@
   .player input[type=range] { margin: 5px 0 10px; }
   .workroom .lab-desk[data-mode=walkthrough] .study-aside { height: min(38dvh,400px); }
 }
+
+.lab-desk .heating-curve-active, .lab-desk .heating-curve-dot { transition-timing-function: var(--curve, cubic-bezier(.2,.7,.23,1)); }
+@media(prefers-reduced-motion: reduce) {
+  .lab-desk .heating-curve-active, .lab-desk .heating-curve-dot { transition: none !important; }
+}
 @media(max-width: 475px) {
   .player button span { display: none; }
   .study-modes button { font-size: 11px; padding-inline: 3px; }
