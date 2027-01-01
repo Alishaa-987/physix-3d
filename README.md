@@ -28,6 +28,10 @@ Each experiment has two synchronized MP4s, a preview image and English and Roman
 
 The original explanations and examples in `src/learning/parts.ts` follow [Physics 11, Chapter 5, Solids and Fluid Dynamics](https://bisegujranwalaresult.pk/wp-content/uploads/textbooks/class-11-physics.pdf#page=105). The notes also explain features specific to these models, such as the digital balance.
 
+## Chapter 5 derivation studio
+
+Open `/derivations` to work through the textbook derivations on a whiteboard. The studio includes the Chapter 5 sequence for solid classification, stress/strain and elastic constants, strain energy, Archimedes floatation, rate of flow, continuity, Bernoulli/Venturi flow, Torricelli's theorem, Stokes' law and terminal velocity. Each lesson keeps the complete algebra visible, highlights the current line, and uses a small synchronized apparatus preview.
+
 ## Run the web app
 
 ### Requirements
